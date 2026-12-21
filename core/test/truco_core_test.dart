@@ -170,7 +170,7 @@ void main() {
       expect(res.score, 41); // 30 + 4 + 7 = 41
     });
 
-    test('F4: 2 Piezas (2 y 4 de Basto) + 1 Oro -> 60 pts', () {
+    test('F4: 2 Piezas (2 y 4 de Basto) + 1 Oro -> 40 pts', () {
       final hand = [
         const TrucoCard(2, Suit.basto),
         const TrucoCard(4, Suit.basto),
@@ -178,10 +178,10 @@ void main() {
       ];
       final res = FlorCalculator.evaluate(hand, sampleBasto);
       expect(res.hasFlor, true);
-      expect(res.score, 60); // 30 + 29 + 1 = 60
+      expect(res.score, 40); // 30 + 9 + 1 = 40
     });
 
-    test('F5: 3 Piezas (2, 4, 5 de Basto) -> 87 pts', () {
+    test('F5: 3 Piezas (2, 4, 5 de Basto) -> 47 pts', () {
       final hand = [
         const TrucoCard(2, Suit.basto),
         const TrucoCard(4, Suit.basto),
@@ -189,7 +189,17 @@ void main() {
       ];
       final res = FlorCalculator.evaluate(hand, sampleBasto);
       expect(res.hasFlor, true);
-      expect(res.score, 87); // 30 + 29 + 28 = 87
+      expect(res.score, 47); // 30 + 9 + 8 = 47
+    });
+
+    test('la pieza mayor cuenta entera sin importar el orden de las cartas', () {
+      final hand = [
+        const TrucoCard(10, Suit.basto),
+        const TrucoCard(7, Suit.oro),
+        const TrucoCard(4, Suit.basto),
+      ];
+      final res = FlorCalculator.evaluate(hand, sampleBasto);
+      expect(res.score, 43); // 29 + 7 (Perica) + 7 = 43
     });
   });
 

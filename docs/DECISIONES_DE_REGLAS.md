@@ -14,7 +14,7 @@ es un cambio local en `core/lib/src/game/hand.dart` o `rules/`.
 | 5 | Envido con Flor | Quien tiene flor no puede cantar envido y, si el rival lo canta, sólo puede responder Flor (que lo anula) | [VERIFICAR] |
 | 6 | Quién muestra el tanto | El mano declara siempre; el pie sólo muestra si iguala o supera ("son buenas") | [VERIFICAR] |
 | 7 | Ventana de envido/flor | Sólo 1ª ronda y antes de que ese jugador tire su carta. Excepción: al responder un Truco ("el envido está primero") puede cantar aunque ya haya tirado | [VERIFICAR] |
-| 8 | Envido tras Truco | Con Truco **aceptado** ya no se canta envido; con Truco **pendiente** sí (envido está primero) | [VERIFICAR] |
+| 8 | Envido tras Truco | Con Truco **aceptado** ya no se canta envido; con Truco **pendiente** sí (envido está primero); revirar a Retruco cuenta como aceptarlo | [VERIFICAR] |
 | 9 | Flor sin flor rival | 3 puntos inmediatos | SRS |
 | 10 | Ambos con flor, rival sólo la reconoce | Cada uno cobra 3 (el SRS no lo define) | [VERIFICAR] |
 | 11 | Contraflor querida | Gana la flor más alta (empate: el mano) y cobra 6 | SRS |
@@ -27,6 +27,7 @@ es un cambio local en `core/lib/src/game/hand.dart` o `rules/`.
 | 18 | Marcador | Se limita al objetivo (30); una mano termina de inmediato si un envido/flor lleva a 30 | [VERIFICAR] |
 | 19 | Timeout | Responder "No Quiero" / "Con Flor me achico"; reconocer la flor; si no, tirar la carta de menor jerarquía (RNF-DIS-03) | SRS |
 | 20 | Reparto | Mazo barajado con SHA-256 en modo contador y Fisher-Yates sin sesgo. A recibe posiciones 0,2,4; B 1,3,5; muestra 6 | decisión técnica |
+| 21 | Flor con 2 o 3 piezas | La pieza mayor entera + la última cifra de las demás + cartas comunes (2, 4 y 5: 47) | Confirmado por Facu (21/12/2026) |
 
 ## Diferencias con `docs/ARQUITECTURA.md`
 

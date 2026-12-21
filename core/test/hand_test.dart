@@ -730,6 +730,33 @@ void main() {
       expect(all.contains('basto_5'), false);
     });
 
+    test('acciones malformadas de un cliente lanzan siempre FormatException', () {
+      for (final j in <Map<String, dynamic>>[
+        {'type': 'PLAY_CARD'},
+        {'type': 'PLAY_CARD', 'cardId': 5},
+        {'type': 'PLAY_CARD', 'cardId': 'oro_0x1'},
+        {'type': 'PLAY_CARD', 'cardId': 'oro_ 1'},
+        {'type': 'CALL_BET', 'betType': null},
+        {'type': 'RESPOND_BET', 'response': <String>[]},
+        {'type': 7},
+      ]) {
+        expect(() => GameAction.fromJson(j), throwsA(isA<FormatException>()),
+            reason: '$j');
+      }
+    });
+
+    test('ante un Retruco ya no se puede cantar envido', () {
+      final h = start();
+      call(h, Seat.a, BetCall.truco);
+      expect(h.legalActions(Seat.b), contains(const CallAction(BetCall.envido)));
+      call(h, Seat.b, BetCall.retruco);
+      expect(h.legalActions(Seat.a), const [
+        RespondAction(BetResponse.quiero),
+        RespondAction(BetResponse.noQuiero),
+        CallAction(BetCall.valeCuatro),
+      ]);
+    });
+
     test('acciones: JSON ida y vuelta para todo el protocolo', () {
       final actions = <GameAction>[
         PlayCardAction(c(2, Suit.espada)),

@@ -4,6 +4,11 @@ import 'package:test/test.dart';
 import 'package:truco_core/truco_core.dart';
 
 void main() {
+  test('fromHex rechaza texto que no es hexadecimal', () {
+    expect(() => Sha256.fromHex('-1+f'), throwsA(isA<FormatException>()));
+    expect(Sha256.fromHex('00fF'), [0, 255]);
+  });
+
   group('SHA-256 (vectores NIST)', () {
     test('cadena vacía', () {
       expect(Sha256.hex([]),
