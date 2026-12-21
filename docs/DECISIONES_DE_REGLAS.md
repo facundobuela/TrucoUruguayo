@@ -27,6 +27,7 @@ es un cambio local en `core/lib/src/game/hand.dart` o `rules/`.
 | 18 | Marcador | Se limita al objetivo (30); una mano termina de inmediato si un envido/flor lleva a 30 | [VERIFICAR] |
 | 19 | Timeout | Responder "No Quiero" / "Con Flor me achico"; reconocer la flor; si no, tirar la carta de menor jerarquía (RNF-DIS-03) | SRS |
 | 20 | Reparto | Mazo barajado con SHA-256 en modo contador y Fisher-Yates sin sesgo. A recibe posiciones 0,2,4; B 1,3,5; muestra 6 | decisión técnica |
+| 21 | Flor con 2 o 3 piezas | La pieza mayor entera + la última cifra de las demás + cartas comunes (2, 4 y 5: 47) | Confirmado por Facu (21/12/2026) |
 
 ## Diferencias con `docs/ARQUITECTURA.md`
 

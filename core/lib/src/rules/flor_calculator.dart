@@ -22,6 +22,14 @@ class FlorEvaluation {
 
 /// Evaluador oficial de combinaciones y cálculo de Flor en Truco Uruguayo.
 class FlorCalculator {
+  /// La pieza mayor vale entera; de las demás sólo se suma la última cifra
+  /// (2, 4 y 5 de la muestra: 30 + 9 + 8 = 47).
+  static int _piecesScore(List<CardRole> pieces) {
+    final scores = [for (final p in pieces) p.envidoScore]
+      ..sort((a, b) => b.compareTo(a));
+    return scores.skip(1).fold(scores.first, (sum, s) => sum + s % 10);
+  }
+
   static FlorEvaluation evaluate(List<TrucoCard> hand, Sample sample) {
     if (hand.length != 3) {
       throw ArgumentError('Una mano de Truco debe contener exactamente 3 cartas');
@@ -37,9 +45,7 @@ class FlorCalculator {
 
     // Combinación 4: 3 piezas de la muestra
     if (pieces.length == 3) {
-      final score = pieces[0].role.envidoScore +
-          pieces[1].role.envidoScore +
-          pieces[2].role.envidoScore;
+      final score = _piecesScore([for (final p in pieces) p.role]);
       return FlorEvaluation(
         hasFlor: true,
         score: score,
@@ -49,8 +55,7 @@ class FlorCalculator {
 
     // Combinación 3: 2 piezas de la muestra + 1 carta cualquiera
     if (pieces.length == 2) {
-      final score = pieces[0].role.envidoScore +
-          pieces[1].role.envidoScore +
+      final score = _piecesScore([for (final p in pieces) p.role]) +
           nonPieces.first.card.envidoFaceValue;
       return FlorEvaluation(
         hasFlor: true,
