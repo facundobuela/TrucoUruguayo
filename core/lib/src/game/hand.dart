@@ -249,6 +249,9 @@ class TrucoHand {
     if (_florCalledBy.isNotEmpty) return false;
     if (_florAvailable(s)) return false; // con flor no se canta envido
     if (_trucoLevel != 0) return false; // truco ya aceptado
+    // Revirar (Retruco / Vale Cuatro) implica haber querido el Truco: el
+    // envido sólo está primero ante el Truco inicial.
+    if (_pendingTruco != null && _pendingTruco != BetCall.truco) return false;
     if (!inResponse && cardsPlayedBy(s) > 0) return false; // preclusión
     return true;
   }

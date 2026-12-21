@@ -151,84 +151,89 @@ class _GameScreenState extends State<GameScreen> {
                 ),
               ],
             ),
-            body: SafeArea(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final screenW = constraints.maxWidth;
-                  final screenH = constraints.maxHeight;
-                  final isCompactH = screenH < 700;
+            // Con la letra del sistema muy grande la mesa no entra en
+            // pantallas chicas: se acepta el agrandado, pero hasta un tope.
+            body: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.3,
+              child: SafeArea(
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final screenW = constraints.maxWidth;
+                    final screenH = constraints.maxHeight;
+                    final isCompactH = screenH < 700;
 
-                  // Medidas responsivas para las cartas del jugador
-                  final effectiveW = min(screenW, 480.0);
-                  final playerCardW = isCompactH
-                      ? (effectiveW * 0.22).clamp(72.0, 92.0)
-                      : (effectiveW * 0.25).clamp(86.0, 112.0);
-                  final playerCardH = playerCardW * 1.48;
+                    // Medidas responsivas para las cartas del jugador
+                    final effectiveW = min(screenW, 480.0);
+                    final playerCardW = isCompactH
+                        ? (effectiveW * 0.22).clamp(72.0, 92.0)
+                        : (effectiveW * 0.25).clamp(86.0, 112.0);
+                    final playerCardH = playerCardW * 1.48;
 
-                  return Column(
-                    children: [
-                      // 1. Marcador superior
-                      ScoreBoard(
-                        view: view,
-                        handNumber: _controller.handNumber,
-                        isCompact: isCompactH,
-                      ),
-
-                      // 2. Barra de estado legible
-                      StatusBar(
-                        message: _controller.statusMessage,
-                        isThinking: _controller.isOpponentThinking,
-                      ),
-
-                      // 3. Tapete central (mazo, rival, rondas, globos)
-                      Expanded(
-                        child: PlayMat(
+                    return Column(
+                      children: [
+                        // 1. Marcador superior
+                        ScoreBoard(
                           view: view,
-                          effectiveW: effectiveW,
-                          bubble: _controller.activeBubble,
-                          isMatchOver: _controller.isMatchOver,
-                          matchWinner: _controller.matchWinner,
-                          onNextHand: _controller.startNextHand,
-                          onNewMatch: _controller.startNewMatch,
-                          collectedRounds: _controller.collectedRounds,
-                          roundPhase: _controller.roundPhase,
-                          collectDuration: _controller.roundCollectDuration,
-                          playerThrowDx: _playerThrowDx,
-                          onExitToMenu: Navigator.of(context).canPop()
-                              ? _exitToMenu
-                              : null,
-                        ),
-                      ),
-
-                      // 4. Botonera de acciones (Quiero, Envido, Truco, Mazo)
-                      if (isPlayerTurn)
-                        ActionBar(
-                          legalActions: legalActions,
-                          onAction: _perform,
+                          handNumber: _controller.handNumber,
                           isCompact: isCompactH,
                         ),
 
-                      // 5. Cartas de mi mano (abajo)
-                      PlayerHand(
-                        view: view,
-                        cardW: playerCardW,
-                        cardH: playerCardH,
-                        onPlay: (card) {
-                          final cards = view?.myCards ?? const <TrucoCard>[];
-                          final i = cards.indexOf(card);
-                          if (i >= 0) {
-                            // Cada carta mide su ancho + 8 px de margen.
-                            _playerThrowDx =
-                                (i - (cards.length - 1) / 2) *
-                                (playerCardW + 8);
-                          }
-                          _perform(PlayCardAction(card));
-                        },
-                        enabled: isPlayerTurn,
-                      ),
-                    ],
-                  );
-                },
+                        // 2. Barra de estado legible
+                        StatusBar(
+                          message: _controller.statusMessage,
+                          isThinking: _controller.isOpponentThinking,
+                        ),
+
+                        // 3. Tapete central (mazo, rival, rondas, globos)
+                        Expanded(
+                          child: PlayMat(
+                            view: view,
+                            effectiveW: effectiveW,
+                            bubble: _controller.activeBubble,
+                            isMatchOver: _controller.isMatchOver,
+                            matchWinner: _controller.matchWinner,
+                            onNextHand: _controller.startNextHand,
+                            onNewMatch: _controller.startNewMatch,
+                            collectedRounds: _controller.collectedRounds,
+                            roundPhase: _controller.roundPhase,
+                            collectDuration: _controller.roundCollectDuration,
+                            playerThrowDx: _playerThrowDx,
+                            onExitToMenu: Navigator.of(context).canPop()
+                                ? _exitToMenu
+                                : null,
+                          ),
+                        ),
+
+                        // 4. Botonera de acciones (Quiero, Envido, Truco, Mazo)
+                        if (isPlayerTurn)
+                          ActionBar(
+                            legalActions: legalActions,
+                            onAction: _perform,
+                            isCompact: isCompactH,
+                          ),
+
+                        // 5. Cartas de mi mano (abajo)
+                        PlayerHand(
+                          view: view,
+                          cardW: playerCardW,
+                          cardH: playerCardH,
+                          onPlay: (card) {
+                            final cards = view?.myCards ?? const <TrucoCard>[];
+                            final i = cards.indexOf(card);
+                            if (i >= 0) {
+                              // Cada carta mide su ancho + 8 px de margen.
+                              _playerThrowDx =
+                                  (i - (cards.length - 1) / 2) *
+                                  (playerCardW + 8);
+                            }
+                            _perform(PlayCardAction(card));
+                          },
+                          enabled: isPlayerTurn,
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),

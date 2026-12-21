@@ -46,19 +46,28 @@ sealed class GameAction {
   /// Representación para el protocolo WebSocket (ver docs/ARQUITECTURA.md).
   Map<String, dynamic> toJson();
 
+  /// Interpreta una acción recibida por la red. Los datos vienen de un cliente
+  /// no confiable: ante cualquier campo faltante, de otro tipo o inválido lanza
+  /// siempre [FormatException] (nunca un `TypeError`).
   static GameAction fromJson(Map<String, dynamic> j) {
     switch (j['type']) {
       case 'PLAY_CARD':
-        return PlayCardAction(TrucoCard.fromId(j['cardId'] as String));
+        return PlayCardAction(TrucoCard.fromId(_string(j, 'cardId')));
       case 'CALL_BET':
-        return CallAction(BetCall.fromWire(j['betType'] as String));
+        return CallAction(BetCall.fromWire(_string(j, 'betType')));
       case 'RESPOND_BET':
-        return RespondAction(BetResponse.fromWire(j['response'] as String));
+        return RespondAction(BetResponse.fromWire(_string(j, 'response')));
       case 'FOLD_HAND':
         return const FoldAction();
       default:
         throw FormatException('Acción desconocida: ${j['type']}');
     }
+  }
+
+  static String _string(Map<String, dynamic> j, String key) {
+    final v = j[key];
+    if (v is! String) throw FormatException('Falta o es inválido el campo $key');
+    return v;
   }
 }
 

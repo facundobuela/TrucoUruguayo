@@ -5,7 +5,6 @@ import 'package:truco_client/features/game/controller/game_controller.dart';
 import 'package:truco_client/features/game/controller/offline_game_controller.dart';
 import 'package:truco_client/features/game/presentation/game_screen.dart';
 import 'package:truco_client/features/modes/game_mode.dart';
-import 'package:truco_client/features/modes/game_session_factory.dart';
 import 'package:truco_client/features/ranked/ranked_service.dart';
 
 /// Servicio clasificatorio de mentira que "ya funciona": prueba que la

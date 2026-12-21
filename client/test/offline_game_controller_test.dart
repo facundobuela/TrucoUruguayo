@@ -104,6 +104,22 @@ void main() {
     c.dispose();
   });
 
+  testWidgets('un doble toque en "Siguiente Mano" no congela la partida', (
+    WidgetTester tester,
+  ) async {
+    final c = OfflineGameController(botDelayMs: 10);
+    c.perform(const FoldAction());
+    c.startNextHand(); // abre el bot
+    c.startNextHand(); // segundo toque, antes de que se redibuje la pantalla
+
+    expect(c.handNumber, 2);
+    for (var i = 0; i < 200 && !c.isPlayerTurn; i++) {
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+    expect(c.isPlayerTurn, isTrue);
+    c.dispose();
+  });
+
   testWidgets(
     'reiniciar la partida mientras el bot piensa no deja nada colgado',
     (WidgetTester tester) async {

@@ -175,6 +175,41 @@ void main() {
     }
   });
 
+  for (final size in const [Size(320, 568), Size(360, 640), Size(390, 844)]) {
+    testWidgets('sin overflow con letra del sistema al 200 % en $size', (
+      WidgetTester tester,
+    ) async {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+      final controller = OfflineGameController(
+        bot: _TrucoBot(),
+        botDelayMs: 10,
+      );
+      await tester.pumpWidget(
+        MaterialApp(home: GameScreen(controller: controller)),
+      );
+      expect(tester.takeException(), isNull, reason: 'inicio de la mano');
+
+      controller.perform(const FoldAction());
+      await tester.pump();
+      expect(tester.takeException(), isNull, reason: 'fin de la mano');
+
+      controller.startNextHand();
+      for (var i = 0; i < 50 && !controller.isPlayerTurn; i++) {
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+      expect(controller.view!.pendingTruco, BetCall.truco);
+      await tester.pump();
+      expect(tester.takeException(), isNull, reason: 'respondiendo un truco');
+      await tester.pumpWidget(const SizedBox());
+      controller.dispose();
+    });
+  }
+
   testWidgets('la ronda resuelta se ve un momento y luego se recoge al mazo', (
     WidgetTester tester,
   ) async {
@@ -342,4 +377,10 @@ void main() {
     await tester.pumpWidget(const SizedBox());
     controller.dispose();
   });
+}
+
+/// Bot que siempre canta truco al abrir la mano.
+class _TrucoBot extends HeuristicBot {
+  @override
+  GameAction choose(HandView v) => const CallAction(BetCall.truco);
 }

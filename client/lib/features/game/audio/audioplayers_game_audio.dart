@@ -13,13 +13,24 @@ import 'game_audio.dart';
 class AudioPlayersGameAudio implements GameAudio {
   AudioPlayersGameAudio({Random? rng, int sfxPlayers = 4})
     : _rng = rng ?? Random() {
+    _mixWithOthers(_voicePlayer);
     for (var i = 0; i < sfxPlayers; i++) {
       final player = AudioPlayer();
+      _mixWithOthers(player);
       // Efectos cortos: baja latencia. Varios reproductores rotativos permiten
       // que dos efectos suenen a la vez.
       unawaited(player.setPlayerMode(PlayerMode.lowLatency).catchError((_) {}));
       _sfxPlayers.add(player);
     }
+  }
+
+  /// Sin esto cada reproductor pide el foco de audio en exclusiva: en Android un
+  /// efecto corta la voz que está sonando (y la música de otras apps).
+  static void _mixWithOthers(AudioPlayer player) {
+    final context = AudioContextConfig(
+      focus: AudioContextConfigFocus.mixWithOthers,
+    ).build();
+    unawaited(player.setAudioContext(context).catchError((_) {}));
   }
 
   final Random _rng;
@@ -59,6 +70,7 @@ class AudioPlayersGameAudio implements GameAudio {
     unawaited(() async {
       try {
         await player.stop();
+        if (_muted) return; // se silenció mientras se detenía el anterior
         await player.play(AssetSource(assetPath), volume: volume);
       } catch (e) {
         debugPrint('Audio no disponible ($assetPath): $e');

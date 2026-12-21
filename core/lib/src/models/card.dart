@@ -38,7 +38,8 @@ class TrucoCard {
         number < 1 ||
         number > 12 ||
         number == 8 ||
-        number == 9) {
+        number == 9 ||
+        parts[1] != '$number') {
       throw FormatException('Id de carta inválido: $id');
     }
     return TrucoCard(number, suit);

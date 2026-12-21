@@ -96,6 +96,9 @@ class Sha256 {
 
   static Uint8List fromHex(String hex) {
     if (hex.length.isOdd) throw ArgumentError('Hex de longitud impar');
+    if (!RegExp(r'^[0-9a-fA-F]*$').hasMatch(hex)) {
+      throw const FormatException('Hex inválido');
+    }
     final out = Uint8List(hex.length ~/ 2);
     for (var i = 0; i < out.length; i++) {
       out[i] = int.parse(hex.substring(i * 2, i * 2 + 2), radix: 16);

@@ -128,6 +128,10 @@ class OfflineGameController extends GameController {
   @override
   void startNextHand() {
     if (_match.isOver) return;
+    // Un doble toque en "Siguiente Mano" llega con la mano nueva ya en juego:
+    // hay que ignorarlo antes de cancelar el turno pendiente del bot.
+    final hand = _match.hand;
+    if (hand != null && !hand.isFinished) return;
     _cancelPending();
     _match.startHand();
     _statusMessage = 'Mano ${_match.handNumber} iniciada.';
