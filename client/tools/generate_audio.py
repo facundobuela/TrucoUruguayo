@@ -1,24 +1,27 @@
 #!/usr/bin/env python3
 """Genera los audios de la partida de Truco Uruguayo (efectos y voces).
 
-⚠️  LOS AUDIOS GENERADOS SON MARCADORES DE POSICIÓN.
-    - Los efectos se sintetizan con numpy (ruido filtrado + golpe grave).
-    - Las voces usan el sintetizador espeak-ng (voz es-419, GPL-3): suenan
-      robóticas. Para publicar la app conviene reemplazarlas por grabaciones
-      reales (RF-20: "locuciones típicas con audio folclórico") usando
-      EXACTAMENTE los mismos nombres de archivo.
-    - NO se usan las voces MBROLA: su licencia prohíbe incorporarlas a un
-      producto que se venda. La opción --engine mbrola existe sólo para
-      probar en desarrollo; no subas ese resultado al repositorio.
+- Voces: Kokoro-82M (red neuronal, pesos Apache-2.0), en español. Corre en la CPU.
+- Efectos: se arman con sonidos de cartas y madera de "SFX Kit by Wyzowl" (CC0).
 
-Requisitos: espeak-ng, ffmpeg (con libmp3lame), python3 con numpy y scipy.
+Las dos fuentes permiten uso comercial. También se pueden reemplazar las voces por
+grabaciones reales usando EXACTAMENTE los mismos nombres de archivo.
+
+Requisitos: ffmpeg (con libmp3lame) y
+    pip install kokoro-onnx numpy scipy soundfile
+
+Las fuentes se bajan de npm (no hace falta Node), en una carpeta fuera del repo:
+    npm pack expo-kokoro@1.1.9      # modelo y voces de Kokoro
+    npm pack @fastmotion/sfx@0.7.0  # efectos CC0
+y se descomprime cada una en su propia carpeta.
 
 Uso (desde la carpeta client/):
-    python3 tools/generate_audio.py
-    python3 tools/generate_audio.py --only sfx      # sólo efectos
-    python3 tools/generate_audio.py --only voice    # sólo voces
+    python3 tools/generate_audio.py --kokoro CARPETA_KOKORO --sfx CARPETA_SFX
+        CARPETA_KOKORO = package/build de expo-kokoro
+        CARPETA_SFX    = package/sounds de @fastmotion/sfx
+    ... --only sfx | --only voice   # sólo una parte (pide sólo su carpeta)
     python3 tools/generate_audio.py --manifest-only # sólo recalcular duraciones
-                                                    # (úsalo si reemplazás las voces
+                                                    # (usalo si reemplazás las voces
                                                     #  por grabaciones reales)
 
 Salida:
@@ -35,14 +38,14 @@ Las claves de voz deben coincidir con lib/features/game/audio/game_voices.dart
 import argparse
 import os
 import subprocess
-import sys
 import tempfile
 import wave
+from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from scipy import signal
 
-SR = 22050
+SR = 24000  # frecuencia nativa de Kokoro
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'audio')
 
 # --------------------------------------------------------------------------
@@ -50,43 +53,38 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 
 # --------------------------------------------------------------------------
 PHRASES = {
     # cantos
-    'envido': 'Envido',
-    'envido_envido': 'Envido, envido',
-    'real_envido': 'Real envido',
-    'falta_envido': 'Falta envido',
-    'flor': 'Flor',
-    'contraflor': 'Contraflor',
-    'truco': 'Truco',
-    'retruco': 'Quiero retruco',
-    'vale_cuatro': 'Quiero vale cuatro',
+    'envido': '¡Envido!',
+    'envido_envido': '¡Envido, envido!',
+    'real_envido': '¡Real envido!',
+    'falta_envido': '¡Falta envido!',
+    'flor': '¡Flor!',
+    'contraflor': '¡Contraflor!',
+    'truco': '¡Truco!',
+    'retruco': '¡Quiero retruco!',
+    'vale_cuatro': '¡Quiero vale cuatro!',
     # respuestas
-    'quiero': 'Quiero',
-    'quiero_dale': 'Quiero, dale',
-    'no_quiero': 'No quiero',
-    'no_no_quiero': 'No, no quiero',
-    'con_flor_me_achico': 'Con flor me achico',
+    'quiero': '¡Quiero!',
+    'quiero_dale': '¡Quiero, dale!',
+    'no_quiero': 'No quiero.',
+    'no_no_quiero': 'No, no quiero.',
+    'con_flor_me_achico': 'Con flor me achico.',
     # mazo
-    'me_voy_al_mazo': 'Me voy al mazo',
-    'al_mazo': 'Al mazo',
+    'me_voy_al_mazo': 'Me voy al mazo.',
+    'al_mazo': 'Al mazo.',
     # envido / flor resueltos
-    'son_buenas': 'Son buenas',
+    'son_buenas': 'Son buenas.',
 }
 for n in range(0, 60):          # envido: de 0 a 59 (dos piezas: 30 + 29)
-    PHRASES[f'tengo_{n}'] = f'Tengo {n}'
+    PHRASES[f'tengo_{n}'] = f'Tengo {n}.'
 for n in range(20, 88):         # flor: de 20 a 87 (tres piezas: 30 + 29 + 28)
-    PHRASES[f'flor_de_{n}'] = f'Flor de {n}'
+    PHRASES[f'flor_de_{n}'] = f'Flor de {n}.'
 
-# Dos voces distintas para que se distinga quién habla.
+# Dos voces distintas para que se distinga quién habla. `depth` < 1 baja el tono y
+# el timbre a la vez (voz más grave y corpulenta); `speed` compensa la duración.
 VOICES = {
-    'player': dict(voice='es-419+m3', speed=150, pitch=55),
-    'rival': dict(voice='es-419+m7', speed=140, pitch=30),
+    'player': dict(voice='em_alex', speed=1.05, depth=1.0),
+    'rival': dict(voice='em_santa', speed=1.1, depth=0.9),
 }
-
-
-def read_wav(path):
-    with wave.open(path) as w:
-        data = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16)
-        return data.astype(np.float32) / 32768.0, w.getframerate()
 
 
 def write_wav(path, x, sr=SR):
@@ -126,37 +124,59 @@ def normalize_rms(x, target=0.11, peak_max=0.92):
 def to_mp3(wav_path, mp3_path):
     subprocess.run(
         ['ffmpeg', '-y', '-loglevel', 'error', '-i', wav_path,
-         '-ac', '1', '-ar', str(SR), '-b:a', '48k', mp3_path],
+         '-ac', '1', '-ar', str(SR), '-b:a', '64k', mp3_path],
         check=True)
 
 
-def tts(text, cfg, engine):
-    with tempfile.TemporaryDirectory() as d:
-        out = os.path.join(d, 'o.wav')
-        voice = cfg['voice']
-        if engine == 'mbrola':  # SÓLO DESARROLLO: licencia no comercial
-            voice = 'mb-mx1' if cfg is VOICES['player'] else 'mb-mx2'
-        subprocess.run(
-            ['espeak-ng', '-v', voice, '-s', str(cfg['speed']),
-             '-p', str(cfg['pitch']), '-w', out, text],
-            check=True, stderr=subprocess.DEVNULL)
-        x, sr = read_wav(out)
-    if sr != SR:
-        x = signal.resample_poly(x, SR, sr)
-    return x.astype(np.float32)
+class Kokoro:
+    """Kokoro-82M con onnxruntime: texto -> fonemas (espeak-ng) -> audio."""
+
+    def __init__(self, folder):
+        import onnxruntime as ort
+        from kokoro_onnx.tokenizer import Tokenizer
+        opts = ort.SessionOptions()
+        opts.intra_op_num_threads = 1  # se paraleliza por proceso
+        self.folder = folder
+        self.session = ort.InferenceSession(
+            os.path.join(folder, 'kokoro-quantized.onnx'), opts)
+        self.tokenizer = Tokenizer()
+
+    def say(self, text, cfg):
+        style = np.fromfile(
+            os.path.join(self.folder, 'voices', cfg['voice'] + '.bin'),
+            dtype=np.float32).reshape(-1, 1, 256)
+        tokens = self.tokenizer.tokenize(self.tokenizer.phonemize(text, 'es-419'))
+        x = self.session.run(None, {
+            'input_ids': np.array([[0, *tokens, 0]], dtype=np.int64),
+            'style': style[len(tokens)],
+            'speed': np.array([cfg['speed']], dtype=np.float32),
+        })[0].ravel()
+        if cfg['depth'] != 1.0:
+            x = signal.resample_poly(x, 100, round(100 * cfg['depth']))
+        return x.astype(np.float32)
 
 
-def make_voices(engine):
-    for role, cfg in VOICES.items():
-        out_dir = os.path.join(ROOT, 'voice', role)
-        os.makedirs(out_dir, exist_ok=True)
-        for key, text in PHRASES.items():
-            x = fade(normalize_rms(trim(tts(text, cfg, engine))))
-            with tempfile.TemporaryDirectory() as d:
-                tmp = os.path.join(d, 'c.wav')
-                write_wav(tmp, x)
-                to_mp3(tmp, os.path.join(out_dir, key + '.mp3'))
-        print(f'voz {role}: {len(PHRASES)} clips')
+def make_voice_chunk(job):
+    folder, role, items = job
+    kokoro = Kokoro(folder)
+    for key, text in items:
+        x = fade(normalize_rms(trim(kokoro.say(text, VOICES[role]))))
+        with tempfile.TemporaryDirectory() as d:
+            tmp = os.path.join(d, 'c.wav')
+            write_wav(tmp, x)
+            to_mp3(tmp, os.path.join(ROOT, 'voice', role, key + '.mp3'))
+
+
+def make_voices(folder):
+    items = list(PHRASES.items())
+    workers = os.cpu_count() or 1
+    jobs = []
+    for role in VOICES:
+        os.makedirs(os.path.join(ROOT, 'voice', role), exist_ok=True)
+        jobs += [(folder, role, items[i::workers]) for i in range(workers)]
+    with ProcessPoolExecutor(workers) as pool:
+        list(pool.map(make_voice_chunk, jobs))
+    print(f'voces: {len(PHRASES)} frases x {len(VOICES)}')
 
 
 # --------------------------------------------------------------------------
@@ -194,56 +214,53 @@ def write_manifest():
 
 
 # --------------------------------------------------------------------------
-# Efectos
+# Efectos: capas de sonidos de cartas, papel y madera
 # --------------------------------------------------------------------------
-def _bandpass(x, lo, hi):
-    b, a = signal.butter(2, [lo / (SR / 2), hi / (SR / 2)], 'band')
-    return signal.lfilter(b, a, x)
+def load_sfx(folder, name, rate=1.0):
+    """Lee un sonido y lo lleva a SR. `rate` < 1 lo hace más grave y largo."""
+    import soundfile as sf
+    x, sr = sf.read(os.path.join(folder, name + '.flac'), dtype='float32')
+    x = signal.resample_poly(x, SR, round(sr * rate))
+    return x / (np.abs(x).max() or 1)
 
 
-def card_place(seed):
-    """Carta que cae sobre el paño: golpe seco + un poco de cuerpo grave."""
-    rng = np.random.default_rng(seed)
-    t = np.arange(int(0.20 * SR)) / SR
-    noise = _bandpass(rng.standard_normal(len(t)), 1200 + 250 * seed, 5200)
-    slap = noise * np.exp(-t / 0.014)
-    slap /= np.abs(slap).max()
-    f0 = 150 + 18 * seed
-    body = np.sin(2 * np.pi * f0 * t * (1 - 0.5 * np.minimum(t / 0.08, 1))) * np.exp(-t / 0.032)
-    tick = np.zeros_like(t)
-    tick[: int(0.002 * SR)] = np.hanning(int(0.002 * SR) * 2)[: int(0.002 * SR)]
-    x = 0.75 * slap + 0.65 * body + 0.4 * tick
-    return fade(x / np.abs(x).max() * 0.85, 3)
+def mix(seconds, layers, peak):
+    out = np.zeros(int(seconds * SR), dtype=np.float32)
+    for start, gain, x in layers:
+        i = int(start * SR)
+        n = min(len(x), len(out) - i)
+        out[i:i + n] += gain * x[:n]
+    return fade(out / np.abs(out).max() * peak, 4)
 
 
-def cards_to_deck():
-    """Cartas que se juntan y se recogen: barrido de ruido + varios roces."""
-    rng = np.random.default_rng(7)
-    dur = 0.50
-    t = np.arange(int(dur * SR)) / SR
-    noise = rng.standard_normal(len(t))
-    sweep = _bandpass(noise, 700, 4200)
-    env = np.sin(np.pi * np.clip(t / dur, 0, 1)) ** 2 * (0.4 + 0.6 * (t / dur))
-    x = 0.55 * sweep * env
-    for pos in (0.04, 0.11, 0.19, 0.27, 0.36):  # roces de cartas
-        i = int(pos * SR)
-        n = int(0.025 * SR)
-        burst = _bandpass(rng.standard_normal(n), 1800, 6000) * np.exp(-np.arange(n) / (0.006 * SR))
-        x[i:i + n] += 0.5 * burst / (np.abs(burst).max() or 1)
-    # golpecito final al apoyarse en el mazo
-    i = int(0.42 * SR)
-    n = int(0.06 * SR)
-    tt = np.arange(n) / SR
-    x[i:i + n] += 0.55 * np.sin(2 * np.pi * 120 * tt) * np.exp(-tt / 0.02)
-    return fade(x / np.abs(x).max() * 0.8, 6)
+def card_place(folder, rate):
+    """Carta que se desliza un instante y cae sobre la mesa de madera."""
+    slide = load_sfx(folder, 'foley/foley-card-slide', rate * 1.3)
+    touch = load_sfx(folder, 'foley/foley-card-touch', rate * 0.85)
+    wood = load_sfx(folder, 'foley/foley-wood-touch', rate * 0.7)
+    return mix(0.30, [(0, 0.30, slide[:int(0.12 * SR)] * np.linspace(1, 0, int(0.12 * SR))),
+                      (0.07, 0.9, touch), (0.072, 0.45, wood)], 0.85)
 
 
-def make_sfx():
+def cards_to_deck(folder):
+    """Cartas que se juntan una sobre otra y se apoyan en el mazo."""
+    layers = [(0.0, 0.35, load_sfx(folder, 'foley/foley-paper-slide', 1.0))]
+    for i, (pos, rate) in enumerate(
+            [(0.03, 1.0), (0.12, 1.12), (0.20, 0.94), (0.27, 1.06), (0.33, 0.9)]):
+        layers.append((pos, 0.40, load_sfx(folder, 'foley/foley-card-slide', 1.4 * rate)))
+        layers.append((pos + 0.05, 0.30 + 0.04 * i,
+                       load_sfx(folder, 'foley/foley-card-touch', rate)))
+    layers.append((0.50, 0.9, load_sfx(folder, 'foley/foley-card-touch', 0.7)))
+    layers.append((0.50, 0.6, load_sfx(folder, 'foley/foley-wood-touch', 0.65)))
+    return mix(0.75, layers, 0.8)
+
+
+def make_sfx(folder):
     out_dir = os.path.join(ROOT, 'sfx')
     os.makedirs(out_dir, exist_ok=True)
-    for i in range(1, 4):
-        write_wav(os.path.join(out_dir, f'card_place_{i}.wav'), card_place(i))
-    write_wav(os.path.join(out_dir, 'cards_to_deck.wav'), cards_to_deck())
+    for i, rate in enumerate((1.0, 0.91, 1.1), start=1):
+        write_wav(os.path.join(out_dir, f'card_place_{i}.wav'), card_place(folder, rate))
+    write_wav(os.path.join(out_dir, 'cards_to_deck.wav'), cards_to_deck(folder))
     print('efectos: card_place_1..3.wav, cards_to_deck.wav')
 
 
@@ -251,15 +268,17 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--only', choices=['sfx', 'voice'])
     ap.add_argument('--manifest-only', action='store_true')
-    ap.add_argument('--engine', choices=['espeak', 'mbrola'], default='espeak')
+    ap.add_argument('--kokoro', help='carpeta con kokoro-quantized.onnx y voices/')
+    ap.add_argument('--sfx', help='carpeta sounds/ de @fastmotion/sfx')
     args = ap.parse_args()
-    if args.engine == 'mbrola':
-        print('AVISO: MBROLA es sólo para pruebas locales (licencia no comercial).',
-              file=sys.stderr)
     if not args.manifest_only:
+        if args.only in (None, 'sfx') and not args.sfx:
+            ap.error('falta --sfx')
+        if args.only in (None, 'voice') and not args.kokoro:
+            ap.error('falta --kokoro')
         if args.only in (None, 'sfx'):
-            make_sfx()
+            make_sfx(args.sfx)
         if args.only in (None, 'voice'):
-            make_voices(args.engine)
+            make_voices(args.kokoro)
     if args.manifest_only or args.only in (None, 'voice'):
         write_manifest()

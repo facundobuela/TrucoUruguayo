@@ -8,14 +8,16 @@ voice/player/<clave>.mp3  TU voz (cantos, respuestas, tantos)
 voice/rival/<clave>.mp3   voz del rival (mismas claves)
 ```
 
-## ⚠️ Estado: marcadores de posición
-Todos estos audios están **generados por computadora** con `tools/generate_audio.py`:
-los efectos se sintetizan con numpy y las voces con **espeak-ng** (voz robótica).
-Sirven para desarrollar y probar el ritmo del juego, **no para publicar**.
+## Origen de los audios
+Se generan con `tools/generate_audio.py` (las instrucciones están al principio del archivo):
 
-Para publicar, reemplazá las voces por grabaciones reales (RF-20: "locuciones típicas
-con audio folclórico") **con exactamente los mismos nombres de archivo**, y luego
-recalculá las duraciones:
+- **Voces:** Kokoro-82M, una red neuronal que corre en la computadora. Tu voz es `em_alex`;
+  la del rival es `em_santa`, con el tono más grave.
+- **Efectos:** capas de sonidos de cartas, papel y madera de *SFX Kit by Wyzowl*.
+
+El español de Kokoro es neutro, no rioplatense. Para tener acento uruguayo (RF-20:
+"locuciones típicas con audio folclórico"), reemplazá las voces por grabaciones reales
+**con exactamente los mismos nombres de archivo** y recalculá las duraciones:
 
 ```
 python3 tools/generate_audio.py --manifest-only
@@ -32,8 +34,7 @@ python3 tools/generate_audio.py --manifest-only
 El test `test/game_voices_test.dart` falla si falta alguno.
 
 ## Licencias
-- `espeak-ng` es GPL-3; el audio que genera se usa aquí sólo como marcador de posición.
-- **No uses las voces MBROLA** (`--engine mbrola`): su licencia prohíbe incorporarlas a un
-  producto que se venda o con fines comerciales. Esa opción existe sólo para probar en local.
+- Kokoro-82M: pesos Apache-2.0, permite uso comercial.
+- SFX Kit by Wyzowl (paquete npm `@fastmotion/sfx`): CC0 1.0, sin atribución obligatoria.
 - Cualquier grabación, banco de sonidos o voz de terceros que agregues debe permitir uso
   comercial; verificá su licencia antes de publicar.
