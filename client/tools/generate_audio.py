@@ -10,7 +10,7 @@ grabaciones reales usando EXACTAMENTE los mismos nombres de archivo.
 Requisitos: ffmpeg (con libmp3lame) y
     pip install kokoro-onnx numpy scipy soundfile
 
-Las fuentes se bajan de npm (no hace falta Node), en una carpeta fuera del repo:
+Las fuentes se bajan con npm, en una carpeta fuera del repo:
     npm pack expo-kokoro@1.1.9      # modelo y voces de Kokoro
     npm pack @fastmotion/sfx@0.7.0  # efectos CC0
 y se descomprime cada una en su propia carpeta.
