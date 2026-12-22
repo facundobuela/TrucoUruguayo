@@ -9,15 +9,15 @@ voice/rival/<clave>.mp3   voz del rival (mismas claves)
 ```
 
 ## Origen de los audios
-Se generan con `tools/generate_audio.py` (las instrucciones están al principio del archivo):
+- **Voces** (`tools/generate_voices.py`): Chatterbox multilingüe, una red neuronal que copia
+  el timbre y el acento de grabaciones de dos hombres argentinos (`tools/voice_refs/`). Whisper
+  comprueba que cada frase diga lo que corresponde.
+- **Efectos** (`tools/generate_audio.py`): capas de sonidos de cartas, papel y madera de
+  *SFX Kit by Wyzowl*.
 
-- **Voces:** Kokoro-82M, una red neuronal que corre en la computadora. Tu voz es `em_alex`;
-  la del rival es `em_santa`, con el tono más grave.
-- **Efectos:** capas de sonidos de cartas, papel y madera de *SFX Kit by Wyzowl*.
-
-El español de Kokoro es neutro, no rioplatense. Para tener acento uruguayo (RF-20:
-"locuciones típicas con audio folclórico"), reemplazá las voces por grabaciones reales
-**con exactamente los mismos nombres de archivo** y recalculá las duraciones:
+Para usar grabaciones propias (RF-20: "locuciones típicas con audio folclórico"), reemplazá
+los MP3 **con exactamente los mismos nombres de archivo**. Siempre que cambies las voces,
+recalculá las duraciones:
 
 ```
 python3 tools/generate_audio.py --manifest-only
@@ -34,7 +34,12 @@ python3 tools/generate_audio.py --manifest-only
 El test `test/game_voices_test.dart` falla si falta alguno.
 
 ## Licencias
-- Kokoro-82M: pesos Apache-2.0, permite uso comercial.
+- Chatterbox (Resemble AI): MIT. Agrega a las voces una marca de agua inaudible que indica
+  que son generadas.
+- `tools/voice_refs/*.flac`: fragmentos de *Crowdsourced high-quality Argentinian Spanish
+  speech data set* (Google, https://www.openslr.org/61/), locutores 9697 y 8784, unidos y
+  convertidos a 24 kHz. Licencia CC BY-SA 4.0: hay que **atribuir la fuente**. Al publicar la
+  app, incluí este crédito en la pantalla de créditos o en la ficha de la tienda.
 - SFX Kit by Wyzowl (paquete npm `@fastmotion/sfx`): CC0 1.0, sin atribución obligatoria.
 - Cualquier grabación, banco de sonidos o voz de terceros que agregues debe permitir uso
   comercial; verificá su licencia antes de publicar.

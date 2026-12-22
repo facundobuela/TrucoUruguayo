@@ -1,90 +1,34 @@
 #!/usr/bin/env python3
-"""Genera los audios de la partida de Truco Uruguayo (efectos y voces).
+"""Genera los efectos de la partida y el manifiesto de duraciones de las voces.
 
-- Voces: Kokoro-82M (red neuronal, pesos Apache-2.0), en español. Corre en la CPU.
-- Efectos: se arman con sonidos de cartas y madera de "SFX Kit by Wyzowl" (CC0).
+Las voces se generan aparte, con tools/generate_voices.py. También se pueden reemplazar
+por grabaciones reales usando EXACTAMENTE los mismos nombres de archivo.
 
-Las dos fuentes permiten uso comercial. También se pueden reemplazar las voces por
-grabaciones reales usando EXACTAMENTE los mismos nombres de archivo.
+Los efectos se arman con sonidos de cartas y madera de "SFX Kit by Wyzowl" (CC0), que se
+bajan con `npm pack @fastmotion/sfx@0.7.0` y se descomprimen en una carpeta fuera del repo.
 
-Requisitos: ffmpeg (con libmp3lame) y
-    pip install kokoro-onnx numpy scipy soundfile
-
-Las fuentes se bajan con npm, en una carpeta fuera del repo:
-    npm pack expo-kokoro@1.1.9      # modelo y voces de Kokoro
-    npm pack @fastmotion/sfx@0.7.0  # efectos CC0
-y se descomprime cada una en su propia carpeta.
+Requisitos: ffmpeg y
+    pip install numpy scipy soundfile
 
 Uso (desde la carpeta client/):
-    python3 tools/generate_audio.py --kokoro CARPETA_KOKORO --sfx CARPETA_SFX
-        CARPETA_KOKORO = package/build de expo-kokoro
-        CARPETA_SFX    = package/sounds de @fastmotion/sfx
-    ... --only sfx | --only voice   # sólo una parte (pide sólo su carpeta)
-    python3 tools/generate_audio.py --manifest-only # sólo recalcular duraciones
-                                                    # (usalo si reemplazás las voces
-                                                    #  por grabaciones reales)
+    python3 tools/generate_audio.py --sfx CARPETA    # package/sounds de @fastmotion/sfx
+    python3 tools/generate_audio.py --manifest-only  # recalcular duraciones: usalo cada
+                                                     # vez que cambies las voces
 
-Salida:
-    assets/audio/sfx/*.wav
-    assets/audio/voice/player/<clave>.mp3   (tu voz)
-    assets/audio/voice/rival/<clave>.mp3    (voz del rival)
-
-También genera lib/features/game/audio/voice_durations.dart con la duración real
-de cada frase: el globo de texto dura lo que dura su voz.
-
-Las claves de voz deben coincidir con lib/features/game/audio/game_voices.dart
-(hay un test que lo verifica).
+El manifiesto es lib/features/game/audio/voice_durations.dart: el globo de texto dura lo
+que dura su voz.
 """
 import argparse
 import os
 import subprocess
-import tempfile
 import wave
-from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 from scipy import signal
 
-SR = 24000  # frecuencia nativa de Kokoro
+SR = 24000
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'audio')
-
-# --------------------------------------------------------------------------
-# Frases: clave -> texto que se pronuncia.
-# --------------------------------------------------------------------------
-PHRASES = {
-    # cantos
-    'envido': '¡Envido!',
-    'envido_envido': '¡Envido, envido!',
-    'real_envido': '¡Real envido!',
-    'falta_envido': '¡Falta envido!',
-    'flor': '¡Flor!',
-    'contraflor': '¡Contraflor!',
-    'truco': '¡Truco!',
-    'retruco': '¡Quiero retruco!',
-    'vale_cuatro': '¡Quiero vale cuatro!',
-    # respuestas
-    'quiero': '¡Quiero!',
-    'quiero_dale': '¡Quiero, dale!',
-    'no_quiero': 'No quiero.',
-    'no_no_quiero': 'No, no quiero.',
-    'con_flor_me_achico': 'Con flor me achico.',
-    # mazo
-    'me_voy_al_mazo': 'Me voy al mazo.',
-    'al_mazo': 'Al mazo.',
-    # envido / flor resueltos
-    'son_buenas': 'Son buenas.',
-}
-for n in range(0, 60):          # envido: de 0 a 59 (dos piezas: 30 + 29)
-    PHRASES[f'tengo_{n}'] = f'Tengo {n}.'
-for n in range(20, 88):         # flor: de 20 a 87 (tres piezas: 30 + 29 + 28)
-    PHRASES[f'flor_de_{n}'] = f'Flor de {n}.'
-
-# Dos voces distintas para que se distinga quién habla. `depth` < 1 baja el tono y
-# el timbre a la vez (voz más grave y corpulenta); `speed` compensa la duración.
-VOICES = {
-    'player': dict(voice='em_alex', speed=1.05, depth=1.0),
-    'rival': dict(voice='em_santa', speed=1.1, depth=0.9),
-}
+ROLES = ('player', 'rival')
 
 
 def write_wav(path, x, sr=SR):
@@ -96,87 +40,12 @@ def write_wav(path, x, sr=SR):
         w.writeframes((x * 32767).astype(np.int16).tobytes())
 
 
-def trim(x, thresh=0.03, pad=0.02):
-    peak = np.abs(x).max()
-    idx = np.where(np.abs(x) > thresh * peak)[0]
-    if len(idx) == 0:
-        return x
-    a = max(0, idx[0] - int(pad * SR))
-    b = min(len(x), idx[-1] + int(pad * SR))
-    return x[a:b]
-
-
 def fade(x, ms=8):
     n = int(SR * ms / 1000)
     x = x.copy()
     x[:n] *= np.linspace(0, 1, n)
     x[-n:] *= np.linspace(1, 0, n)
     return x
-
-
-def normalize_rms(x, target=0.11, peak_max=0.92):
-    rms = float(np.sqrt(np.mean(x ** 2))) or 1e-9
-    g = target / rms
-    g = min(g, peak_max / (np.abs(x).max() or 1e-9))
-    return x * g
-
-
-def to_mp3(wav_path, mp3_path):
-    subprocess.run(
-        ['ffmpeg', '-y', '-loglevel', 'error', '-i', wav_path,
-         '-ac', '1', '-ar', str(SR), '-b:a', '64k', mp3_path],
-        check=True)
-
-
-class Kokoro:
-    """Kokoro-82M con onnxruntime: texto -> fonemas (espeak-ng) -> audio."""
-
-    def __init__(self, folder):
-        import onnxruntime as ort
-        from kokoro_onnx.tokenizer import Tokenizer
-        opts = ort.SessionOptions()
-        opts.intra_op_num_threads = 1  # se paraleliza por proceso
-        self.folder = folder
-        self.session = ort.InferenceSession(
-            os.path.join(folder, 'kokoro-quantized.onnx'), opts)
-        self.tokenizer = Tokenizer()
-
-    def say(self, text, cfg):
-        style = np.fromfile(
-            os.path.join(self.folder, 'voices', cfg['voice'] + '.bin'),
-            dtype=np.float32).reshape(-1, 1, 256)
-        tokens = self.tokenizer.tokenize(self.tokenizer.phonemize(text, 'es-419'))
-        x = self.session.run(None, {
-            'input_ids': np.array([[0, *tokens, 0]], dtype=np.int64),
-            'style': style[len(tokens)],
-            'speed': np.array([cfg['speed']], dtype=np.float32),
-        })[0].ravel()
-        if cfg['depth'] != 1.0:
-            x = signal.resample_poly(x, 100, round(100 * cfg['depth']))
-        return x.astype(np.float32)
-
-
-def make_voice_chunk(job):
-    folder, role, items = job
-    kokoro = Kokoro(folder)
-    for key, text in items:
-        x = fade(normalize_rms(trim(kokoro.say(text, VOICES[role]))))
-        with tempfile.TemporaryDirectory() as d:
-            tmp = os.path.join(d, 'c.wav')
-            write_wav(tmp, x)
-            to_mp3(tmp, os.path.join(ROOT, 'voice', role, key + '.mp3'))
-
-
-def make_voices(folder):
-    items = list(PHRASES.items())
-    workers = os.cpu_count() or 1
-    jobs = []
-    for role in VOICES:
-        os.makedirs(os.path.join(ROOT, 'voice', role), exist_ok=True)
-        jobs += [(folder, role, items[i::workers]) for i in range(workers)]
-    with ProcessPoolExecutor(workers) as pool:
-        list(pool.map(make_voice_chunk, jobs))
-    print(f'voces: {len(PHRASES)} frases x {len(VOICES)}')
 
 
 # --------------------------------------------------------------------------
@@ -191,7 +60,7 @@ def probe_ms(path):
 
 def write_manifest():
     keys = sorted({os.path.basename(f)[:-4]
-                   for role in VOICES
+                   for role in ROLES
                    for f in os.listdir(os.path.join(ROOT, 'voice', role))
                    if f.endswith('.mp3')})
     lines = [
@@ -202,7 +71,7 @@ def write_manifest():
     ]
     for k in keys:
         ms = max(probe_ms(os.path.join(ROOT, 'voice', role, k + '.mp3'))
-                 for role in VOICES)
+                 for role in ROLES)
         lines.append(f"  '{k}': {ms},")
     lines.append('};')
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lib',
@@ -266,19 +135,11 @@ def make_sfx(folder):
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
-    ap.add_argument('--only', choices=['sfx', 'voice'])
-    ap.add_argument('--manifest-only', action='store_true')
-    ap.add_argument('--kokoro', help='carpeta con kokoro-quantized.onnx y voices/')
-    ap.add_argument('--sfx', help='carpeta sounds/ de @fastmotion/sfx')
+    group = ap.add_mutually_exclusive_group(required=True)
+    group.add_argument('--sfx', help='carpeta sounds/ de @fastmotion/sfx')
+    group.add_argument('--manifest-only', action='store_true')
     args = ap.parse_args()
-    if not args.manifest_only:
-        if args.only in (None, 'sfx') and not args.sfx:
-            ap.error('falta --sfx')
-        if args.only in (None, 'voice') and not args.kokoro:
-            ap.error('falta --kokoro')
-        if args.only in (None, 'sfx'):
-            make_sfx(args.sfx)
-        if args.only in (None, 'voice'):
-            make_voices(args.kokoro)
-    if args.manifest_only or args.only in (None, 'voice'):
+    if args.manifest_only:
         write_manifest()
+    else:
+        make_sfx(args.sfx)
