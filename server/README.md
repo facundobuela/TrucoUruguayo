@@ -45,7 +45,48 @@ Variables de entorno; todas son opcionales.
 | `RECONNECT_TOTAL_SECONDS` | 120 | Espera total por cortes en una partida |
 | `NEXT_HAND_SECONDS` | 10 | Espera máxima entre manos |
 | `MAX_NEW_ACCOUNTS_PER_HOUR` | 20 | Cuentas nuevas por IP |
-| `CLIENT_IP_HEADER` | (ninguno) | Encabezado con la IP real si hay un proxy delante (`Fly-Client-IP` en Fly.io) |
+| `CLIENT_IP_HEADER` | (ninguno) | Encabezado con la IP real si hay un proxy delante (`CF-Connecting-IP` en Render) |
+
+## Publicarlo gratis (Render + Neon)
+
+Ninguno de los dos cobra si no se carga una tarjeta: al pasarse del plan gratuito
+frenan el servicio hasta el mes siguiente.
+
+1. En [Neon](https://console.neon.tech), proyecto → **Connect** → copiar la
+   dirección `postgresql://...`. Incluye la contraseña: no va en el repositorio.
+2. En [Render](https://dashboard.render.com), **New > Web Service** y elegir este
+   repositorio, con estos valores:
+
+   | Campo | Valor |
+   | --- | --- |
+   | Language | Docker |
+   | Branch | `main` |
+   | Region | Virginia (la más cercana de las que hay) |
+   | Dockerfile Path | `server/Dockerfile` |
+   | Docker Build Context Directory (si aparece) | `.` (la raíz; el servidor usa `core/`) |
+   | Compute plan | Free |
+   | Variable `DATABASE_URL` | la dirección de Neon |
+   | Variable `CLIENT_IP_HEADER` | `CF-Connecting-IP` |
+   | Health Check Path | `/health` |
+   | Auto-Deploy (si aparece) | Off: cada publicación corta las partidas en curso |
+
+3. Cuando termine, `https://<nombre>.onrender.com/health` tiene que contestar `ok`.
+   La app se compila con `--dart-define=TRUCO_SERVER=wss://<nombre>.onrender.com`.
+
+Lo que implica el plan gratuito de Render:
+
+- Se duerme a los 15 minutos sin tráfico y tarda cerca de un minuto en volver. No
+  se duerme con alguien conectado, porque la app manda un aviso cada 5 segundos.
+- Puede reiniciarse en cualquier momento; las partidas en curso se anulan.
+- No tiene región en Sudamérica.
+
+La imagen también sirve en cualquier otro alojamiento que use Docker:
+
+```sh
+docker build -f server/Dockerfile -t truco-server .   # desde la raíz
+```
+
+Nunca correr dos copias a la vez (ver "Límites conocidos").
 
 ## Reglas de las monedas
 

@@ -1,0 +1,8 @@
+# La imagen del servidor sólo necesita estos dos paquetes.
+*
+!core
+!server
+**/.dart_tool
+**/build
+**/test
+**/.env*

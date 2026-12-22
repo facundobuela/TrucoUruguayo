@@ -43,8 +43,8 @@ class ServerConfig {
   /// Cuentas de invitado nuevas por IP y por hora.
   final int maxNewAccountsPerHour;
 
-  /// Encabezado con la IP real que agrega el proxy del alojamiento (en Fly.io,
-  /// `Fly-Client-IP`). Sin proxy debe quedar vacío: un cliente podría mentir.
+  /// Encabezado con la IP real que agrega el proxy del alojamiento (en Render,
+  /// `CF-Connecting-IP`). Sin proxy debe quedar vacío: un cliente podría mentir.
   final String? clientIpHeader;
 
   /// Mensajes por segundo que se aceptan de una conexión antes de cortarla.
