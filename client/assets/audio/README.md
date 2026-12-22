@@ -38,8 +38,8 @@ El test `test/game_voices_test.dart` falla si falta alguno.
   que son generadas.
 - `tools/voice_refs/*.flac`: fragmentos de *Crowdsourced high-quality Argentinian Spanish
   speech data set* (Google, https://www.openslr.org/61/), locutores 9697 y 8784, unidos y
-  convertidos a 24 kHz. Licencia CC BY-SA 4.0: hay que **atribuir la fuente**. Al publicar la
-  app, incluí este crédito en la pantalla de créditos o en la ficha de la tienda.
+  convertidos a 24 kHz. Licencia CC BY-SA 4.0: hay que **atribuir la fuente**. El crédito
+  está en la app, en `lib/features/menu/credits_screen.dart`; actualizalo si cambiás las voces.
 - SFX Kit by Wyzowl (paquete npm `@fastmotion/sfx`): CC0 1.0, sin atribución obligatoria.
 - Cualquier grabación, banco de sonidos o voz de terceros que agregues debe permitir uso
   comercial; verificá su licencia antes de publicar.

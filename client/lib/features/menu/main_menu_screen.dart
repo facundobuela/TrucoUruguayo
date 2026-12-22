@@ -3,11 +3,12 @@ import 'package:flutter/material.dart';
 import '../modes/game_session_factory.dart';
 import '../ranked/ranked_screen.dart';
 import '../ranked/ranked_service.dart';
+import 'credits_screen.dart';
 import 'play_modes_screen.dart';
 import 'widgets/menu_button.dart';
 import 'widgets/menu_logo.dart';
 
-/// Pantalla de inicio: Jugar y Partidas Elo.
+/// Pantalla de inicio: Jugar, Partidas Elo y Créditos.
 class MainMenuScreen extends StatelessWidget {
   const MainMenuScreen({
     super.key,
@@ -79,6 +80,18 @@ class MainMenuScreen extends StatelessWidget {
                                   RankedScreen(rankedService: rankedService),
                             ),
                           ),
+                        ),
+                        const SizedBox(height: 14),
+                        TextButton(
+                          style: TextButton.styleFrom(
+                            foregroundColor: Colors.white70,
+                          ),
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const CreditsScreen(),
+                            ),
+                          ),
+                          child: const Text('Créditos'),
                         ),
                       ],
                     ),
