@@ -6,6 +6,7 @@ import 'package:truco_client/features/game/controller/offline_game_controller.da
 import 'package:truco_client/features/game/presentation/game_screen.dart';
 import 'package:truco_client/features/modes/game_mode.dart';
 import 'package:truco_client/features/ranked/ranked_service.dart';
+import 'package:truco_core/truco_core.dart';
 
 /// Servicio clasificatorio de mentira que "ya funciona": prueba que la
 /// estructura deja enchufar una implementación real sin tocar la pantalla.
@@ -226,6 +227,41 @@ void main() {
       expect(find.textContaining('Precedencia absoluta'), findsOneWidget);
       expect(find.textContaining('47 puntos'), findsOneWidget);
       expect(find.textContaining('Las Negras'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('los cantos y máximos coinciden con el motor del juego', (
+      WidgetTester tester,
+    ) async {
+      _setSize(tester, const Size(440, 956));
+      await tester.pumpWidget(const TrucoApp());
+      await tester.tap(find.text('Reglas'));
+      await tester.pumpAndSettle();
+
+      const sample = Sample(TrucoCard(3, Suit.oro));
+      int flor(List<TrucoCard> hand) =>
+          FlorCalculator.evaluate(hand, sample).score;
+      final maxPlain = flor(const [
+        TrucoCard(7, Suit.copa),
+        TrucoCard(6, Suit.copa),
+        TrucoCard(5, Suit.copa),
+      ]);
+      final maxPieces = flor(const [
+        TrucoCard(2, Suit.oro),
+        TrucoCard(4, Suit.oro),
+        TrucoCard(5, Suit.oro),
+      ]);
+      expect(find.textContaining('máx. $maxPlain pts'), findsOneWidget);
+      expect(
+        find.textContaining('Máximo absoluto de Flor: $maxPieces puntos'),
+        findsOneWidget,
+      );
+
+      // Sólo se explican los cantos de flor que el juego permite.
+      expect(find.textContaining('• Contraflor:'), findsOneWidget);
+      expect(find.textContaining('• Con Flor me achico:'), findsOneWidget);
+      expect(find.textContaining('Con Flor Envido'), findsNothing);
+      expect(find.textContaining('al Resto'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

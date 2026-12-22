@@ -109,7 +109,7 @@ class RulesScreen extends StatelessWidget {
         _RuleItem(
           title: 'Ganar la mano',
           description:
-              'Gana quien se lleve 2 de las 3 rondas. En caso de empate (parda), define la ronda siguiente; si empatan las tres, define quien sea mano.',
+              'Gana quien se lleve 2 de las 3 rondas. Si la primera es parda (empate), define la siguiente. Si la parda es en la segunda o la tercera, gana quien se llevó la primera. Si empatan las tres, gana quien sea mano.',
         ),
         _RuleItem(
           title: 'Cantos de truco',
@@ -166,7 +166,7 @@ class RulesScreen extends StatelessWidget {
         ),
         _HighlightBox(
           text:
-              'Las Negras: Se llama así a los 10 (Sotas), 11 (Caballos) y 12 (Reyes) que NO son del palo de la muestra. Para el Envido y la Flor no suman puntos (valen 0).',
+              'Las Negras: Se llama así a los 10 (Sotas), 11 (Caballos) y 12 (Reyes) que NO son del palo de la muestra. Para el Envido y la Flor no suman puntos (valen 0). El 12 de la muestra tampoco suma, salvo que ocupe el lugar de una pieza.',
         ),
       ],
     );
@@ -196,7 +196,7 @@ class RulesScreen extends StatelessWidget {
         _RuleItem(
           title: 'Apuestas de Envido',
           description:
-              'Envido (2 pts si se quiere, 1 si no), Real Envido (3 pts) y Falta Envido (los puntos que le faltan al puntero para salir de malas [a 15] o para ganar el partido [a 30]).',
+              'Envido (2 pts, se puede cantar dos veces), Real Envido (3 pts) y Falta Envido (los puntos que le faltan al puntero para salir de malas [a 15] o para ganar el partido [a 30]). Si no se quiere el primer canto vale 1 punto; si ya se había subido, vale lo acumulado antes del último canto.',
         ),
         _HighlightBox(
           text:
@@ -228,17 +228,16 @@ class RulesScreen extends StatelessWidget {
         _RuleItem(
           title: 'Cálculo del tanto',
           description:
-              'Sin piezas: suma de las 3 cartas + 20 (máx. 37 pts: 7 + 6 + 4 + 20).\n'
+              'Sin piezas: suma de las 3 cartas + 20 (máx. 38 pts: 7 + 6 + 5 + 20).\n'
               'Con piezas: se toma el valor entero de la pieza más alta (30, 29, 28 o 27) y se le suman las unidades de las demás piezas (el 4 aporta 9, el 5 aporta 8, el 11/10 aportan 7) más el valor de las cartas comunes que acompañen (las negras valen 0).\n'
               'Máximo absoluto de Flor: 47 puntos (2, 4 y 5 de la muestra: 30 + 9 + 8 = 47).',
         ),
         _RuleItem(
           title: 'Cantos de Flor',
           description:
-              'Los lances de flor son únicamente:\n'
-              '• Flor: 3 puntos directos si ningún rival tiene flor.\n'
-              '• Con Flor Envido: si ambos bandos tienen flor, se disputa el tanto sumando puntos de envido sobre la flor.\n'
-              '• Contraflor al Resto: si es querida ("Con flor quiero"), define el partido para quien tenga la flor mayor (se lleva los puntos que faltan para terminar). Si no se quiere, se dan 3 puntos al jugador que cantó Contraflor al Resto.',
+              '• Flor: 3 puntos directos si el rival no tiene flor. Si también tiene y sólo responde "Flor", cada uno se lleva 3.\n'
+              '• Contraflor: la canta quien también tiene flor. Si se quiere, la flor mayor se lleva 6 puntos (si empatan, gana quien es mano).\n'
+              '• Con Flor me achico: no querer la Contraflor. Quien la cantó se lleva 4 puntos.',
         ),
       ],
     );
