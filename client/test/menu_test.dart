@@ -258,10 +258,9 @@ void main() {
       );
 
       // Sólo se explican los cantos de flor que el juego permite.
-      expect(find.textContaining('• Contraflor:'), findsOneWidget);
+      expect(find.textContaining('• Con Flor Envido:'), findsOneWidget);
+      expect(find.textContaining('• Contraflor al Resto:'), findsOneWidget);
       expect(find.textContaining('• Con Flor me achico:'), findsOneWidget);
-      expect(find.textContaining('Con Flor Envido'), findsNothing);
-      expect(find.textContaining('al Resto'), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

@@ -567,24 +567,29 @@ void main() {
       call(h, Seat.a, BetCall.flor);
       expect(h.toAct, Seat.b);
       expect(h.legalActions(Seat.b),
-          [const CallAction(BetCall.flor), const CallAction(BetCall.contraflor)]);
+          const [
+            CallAction(BetCall.flor),
+            CallAction(BetCall.conFlorEnvido),
+            CallAction(BetCall.contraflorAlResto),
+          ]);
       call(h, Seat.b, BetCall.flor);
       expect(h.awardedA, 3);
       expect(h.awardedB, 3);
       expect(h.toAct, Seat.a);
     });
 
-    test('Contraflor querida: gana quien tiene más flor y cobra 6', () {
+    test('Con Flor Envido querido: gana quien tiene más flor y cobra 5', () {
       final h = start(a: florA, b: florB28);
       call(h, Seat.a, BetCall.flor);
-      call(h, Seat.b, BetCall.contraflor);
+      call(h, Seat.b, BetCall.conFlorEnvido);
       expect(h.toAct, Seat.a);
-      expect(h.legalActions(Seat.a), [
-        const RespondAction(BetResponse.quiero),
-        const RespondAction(BetResponse.conFlorMeAchico),
+      expect(h.legalActions(Seat.a), const [
+        RespondAction(BetResponse.quiero),
+        RespondAction(BetResponse.conFlorMeAchico),
+        CallAction(BetCall.contraflorAlResto),
       ]);
       respond(h, Seat.a, BetResponse.quiero);
-      expect(h.awardedA, 6); // 38 vs 28
+      expect(h.awardedA, 5); // 38 vs 28
       expect(h.awardedB, 0);
       final ev = h.log.whereType<FlorComparedEvent>().single;
       expect(ev.winner, Seat.a);
@@ -592,21 +597,77 @@ void main() {
       expect(ev.scoreB, 28);
     });
 
-    test('Contraflor querida con empate de puntos: gana el MANO', () {
+    test('Con Flor Envido querido con empate de puntos: gana el MANO', () {
       final h = start(a: florA, b: florB38, mano: Seat.b);
       call(h, Seat.b, BetCall.flor);
-      call(h, Seat.a, BetCall.contraflor);
+      call(h, Seat.a, BetCall.conFlorEnvido);
       respond(h, Seat.b, BetResponse.quiero);
-      expect(h.awardedB, 6, reason: 'B es mano y empatan 38-38');
+      expect(h.awardedB, 5, reason: 'B es mano y empatan 38-38');
     });
 
-    test('Con Flor me achico: 4 puntos para quien cantó la Contraflor', () {
+    test('Con Flor me achico: 3 puntos para quien cantó la apuesta', () {
+      for (final bet in [BetCall.conFlorEnvido, BetCall.contraflorAlResto]) {
+        final h = start(a: florA, b: florB28);
+        call(h, Seat.a, BetCall.flor);
+        call(h, Seat.b, bet);
+        respond(h, Seat.a, BetResponse.conFlorMeAchico);
+        expect(h.awardedB, 3, reason: '$bet');
+        expect(h.awardedA, 0, reason: '$bet');
+        expect(h.toAct, Seat.a);
+      }
+    });
+
+    test('Contraflor al Resto querida: la flor mayor gana la partida', () {
+      final h = start(a: florA, b: florB28, scoreA: 4, scoreB: 20);
+      call(h, Seat.a, BetCall.flor);
+      call(h, Seat.b, BetCall.contraflorAlResto);
+      expect(h.legalActions(Seat.a), const [
+        RespondAction(BetResponse.quiero),
+        RespondAction(BetResponse.conFlorMeAchico),
+      ]);
+      respond(h, Seat.a, BetResponse.quiero);
+      expect(h.awardedA, 26);
+      expect(h.scoreB, 20);
+      expect(h.matchWinner, Seat.a);
+      expect(h.isFinished, true);
+    });
+
+    test('Con Flor Envido se sube a Contraflor al Resto y responde el otro', () {
       final h = start(a: florA, b: florB28);
       call(h, Seat.a, BetCall.flor);
-      call(h, Seat.b, BetCall.contraflor);
-      respond(h, Seat.a, BetResponse.conFlorMeAchico);
-      expect(h.awardedB, 4);
-      expect(h.awardedA, 0);
+      call(h, Seat.b, BetCall.conFlorEnvido);
+      call(h, Seat.a, BetCall.contraflorAlResto);
+      expect(h.toAct, Seat.b);
+      final copy = TrucoHand.fromJson(
+          jsonDecode(jsonEncode(h.toJson())) as Map<String, dynamic>);
+      expect(copy.pendingFlorBet, BetCall.contraflorAlResto);
+      respond(copy, Seat.b, BetResponse.conFlorMeAchico);
+      expect(copy.awardedA, 3);
+      respond(h, Seat.b, BetResponse.quiero);
+      expect(h.matchWinner, Seat.a);
+    });
+
+    test('el truco pendiente se retoma después de la apuesta de flor', () {
+      final h = start(a: florA, b: florB28);
+      call(h, Seat.a, BetCall.truco);
+      call(h, Seat.b, BetCall.flor);
+      call(h, Seat.a, BetCall.conFlorEnvido);
+      respond(h, Seat.b, BetResponse.quiero);
+      expect(h.awardedA, 5);
+      expect(h.pendingTruco, BetCall.truco);
+      expect(h.toAct, Seat.b);
+    });
+
+    test('el bot no se achica si eso le da la partida al rival', () {
+      final h = start(a: florA, b: florB28, scoreA: 27);
+      call(h, Seat.a, BetCall.flor);
+      final bot = HeuristicBot();
+      expect(bot.choose(HandView.of(h, Seat.b)),
+          const CallAction(BetCall.conFlorEnvido));
+      call(h, Seat.b, BetCall.conFlorEnvido);
+      call(h, Seat.a, BetCall.contraflorAlResto);
+      expect(bot.choose(HandView.of(h, Seat.b)),
+          const RespondAction(BetResponse.quiero));
     });
 
     test('flor desactivada en la mesa: no hay cantos de flor y se juega envido', () {
@@ -662,13 +723,13 @@ void main() {
       expect(h2.timeoutAction(), const RespondAction(BetResponse.noQuiero));
     });
 
-    test('contraflor pendiente: se achica; flor pendiente: la reconoce', () {
+    test('apuesta de flor pendiente: se achica; flor pendiente: la reconoce', () {
       final a = [c(5, Suit.oro), c(6, Suit.oro), c(7, Suit.oro)];
       final b = [c(1, Suit.copa), c(7, Suit.copa), c(12, Suit.copa)];
       final h = start(a: a, b: b);
       call(h, Seat.a, BetCall.flor);
       expect(h.timeoutAction(), const CallAction(BetCall.flor));
-      call(h, Seat.b, BetCall.contraflor);
+      call(h, Seat.b, BetCall.contraflorAlResto);
       expect(h.timeoutAction(), const RespondAction(BetResponse.conFlorMeAchico));
     });
 

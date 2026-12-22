@@ -29,7 +29,7 @@ El MVP se enfoca exclusivamente en la modalidad **1 vs 1 (Mano a Mano)** con dos
   - Detección de las 4 combinaciones válidas de Flor.
   - Puntuación con piezas ($2=30$, $4=29$, $5=28$, $11/10=27$, comunes $1\text{-}7$, figuras $0$, base $+20$ en flores sin piezas).
   - Precedencia absoluta: El canto de Flor anula cualquier Envido previo.
-  - Cantos: *Flor* (3 pts), *Contraflor* (6 pts o 4 pts si el rival se achica).
+  - Cantos: *Flor* (3 pts), *Con Flor Envido* (5 pts) y *Contraflor al Resto* (define la partida); 3 pts si el rival se achica.
 - **RF-MVP-04: Sistema de Envido y Desempate**
   - Canto habilitado solo en 1ª ronda antes de tirar la carta del jugador.
   - La pieza liga con cualquier carta ajena (pieza + carta más alta).

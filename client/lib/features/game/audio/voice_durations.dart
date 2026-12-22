@@ -3,8 +3,10 @@
 
 const Map<String, int> kVoiceDurationsMs = {
   'al_mazo': 793,
+  'con_flor_envido': 1201,
   'con_flor_me_achico': 1177,
-  'contraflor': 985,
+  'con_flor_quiero': 1081,
+  'contraflor_al_resto': 1585,
   'envido': 769,
   'envido_envido': 1465,
   'falta_envido': 985,

@@ -7,7 +7,8 @@ enum BetCall {
   realEnvido('REAL_ENVIDO'),
   faltaEnvido('FALTA_ENVIDO'),
   flor('FLOR'),
-  contraflor('CONTRAFLOR'),
+  conFlorEnvido('CON_FLOR_ENVIDO'),
+  contraflorAlResto('CONTRAFLOR_AL_RESTO'),
   truco('TRUCO'),
   retruco('RETRUCO'),
   valeCuatro('VALE_CUATRO');
@@ -22,7 +23,10 @@ enum BetCall {
   bool get isEnvido =>
       this == envido || this == realEnvido || this == faltaEnvido;
   bool get isTruco => this == truco || this == retruco || this == valeCuatro;
-  bool get isFlor => this == flor || this == contraflor;
+  bool get isFlor => this == flor || isFlorBet;
+
+  /// Apuestas entre dos jugadores que tienen flor.
+  bool get isFlorBet => this == conFlorEnvido || this == contraflorAlResto;
 }
 
 /// Respuestas a un canto pendiente.

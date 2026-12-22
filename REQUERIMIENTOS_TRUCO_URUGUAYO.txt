@@ -160,13 +160,13 @@ motor de reglas para la plataforma móvil multiplataforma (iOS y Android).
       piezas sólo su última cifra (29 -> 9, 28 -> 8, 27 -> 7), más las cartas comunes.
   * Cantos de Flor y Puntuación:
     - "Flor": 3 puntos otorgados al equipo si nadie más tiene flor.
-    - Si dos bandos tienen Flor: Pueden responder "Contraflor", "Con Flor me achico" 
-      o "Contraflor al Resto".
-    - Contraflor querida: Se comparan los puntos al final de la mano; quien tenga 
-      mayor puntaje se lleva 6 puntos. En caso de empate en puntos, gana el MANO.
-    - "Con Flor me achico": Otorga 4 puntos al bando que cantó Contraflor.
-    - Contraflor al Resto querida: Otorga los puntos que le faltan al equipo que 
-      va ganando (en las malas para llegar a 15, o en las buenas para llegar a 30).
+    - Si dos bandos tienen Flor: Se puede apostar "Con Flor Envido" o "Contraflor 
+      al Resto", y responder "Con flor quiero" o "Con Flor me achico".
+    - Con Flor Envido querido: Se comparan los puntos en el momento; quien tenga 
+      mayor puntaje se lleva 5 puntos. En caso de empate en puntos, gana el MANO.
+    - "Con Flor me achico": Otorga 3 puntos al bando que cantó la apuesta.
+    - Contraflor al Resto querida: Define la partida. La flor mayor se lleva los 
+      puntos que le faltan para terminarla.
 - RF-08 [M] - Sistema de Envido
   * Descripción: Se disputa en 1ª ronda antes de jugar la carta y únicamente si 
     ningún jugador de la mesa posee Flor.

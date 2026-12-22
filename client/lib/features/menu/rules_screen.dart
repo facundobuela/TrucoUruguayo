@@ -236,8 +236,10 @@ class RulesScreen extends StatelessWidget {
           title: 'Cantos de Flor',
           description:
               '• Flor: 3 puntos directos si el rival no tiene flor. Si también tiene y sólo responde "Flor", cada uno se lleva 3.\n'
-              '• Contraflor: la canta quien también tiene flor. Si se quiere, la flor mayor se lleva 6 puntos (si empatan, gana quien es mano).\n'
-              '• Con Flor me achico: no querer la Contraflor. Quien la cantó se lleva 4 puntos.',
+              '• Con Flor Envido: lo canta quien también tiene flor. Si se quiere, la flor mayor se lleva 5 puntos y la otra no suma. Se puede subir a Contraflor al Resto.\n'
+              '• Contraflor al Resto: si se quiere ("Con flor quiero"), define el partido: la flor mayor se lleva los puntos que le faltan para terminar.\n'
+              '• Con Flor me achico: no querer la apuesta. Quien la cantó se lleva 3 puntos.\n'
+              'Si las flores empatan, gana quien es mano.',
         ),
       ],
     );

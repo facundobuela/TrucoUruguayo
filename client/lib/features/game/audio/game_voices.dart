@@ -15,7 +15,8 @@ class GameVoices {
     '¡Real envido!': 'real_envido',
     '¡Falta envido!': 'falta_envido',
     '¡Flor!': 'flor',
-    '¡Contraflor!': 'contraflor',
+    '¡Con flor envido!': 'con_flor_envido',
+    '¡Contraflor al resto!': 'contraflor_al_resto',
     '¡Truco!': 'truco',
     '¡Quiero retruco!': 'retruco',
     '¡Quiero vale cuatro!': 'vale_cuatro',
@@ -24,6 +25,7 @@ class GameVoices {
     '¡Quiero, dale!': 'quiero_dale',
     'No quiero': 'no_quiero',
     'No, no quiero': 'no_no_quiero',
+    '¡Con flor quiero!': 'con_flor_quiero',
     'Con flor me achico': 'con_flor_me_achico',
     // mazo y envido resuelto
     'Me voy al mazo': 'me_voy_al_mazo',

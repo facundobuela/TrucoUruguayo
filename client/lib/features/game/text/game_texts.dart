@@ -24,8 +24,10 @@ class GameTexts {
         return 'Falta Envido';
       case BetCall.flor:
         return 'Flor';
-      case BetCall.contraflor:
-        return 'Contraflor';
+      case BetCall.conFlorEnvido:
+        return 'Con Flor Envido';
+      case BetCall.contraflorAlResto:
+        return 'Contraflor al Resto';
       case BetCall.truco:
         return 'Truco';
       case BetCall.retruco:
@@ -56,8 +58,10 @@ class GameTexts {
         return 'Flor';
       case PointsReason.florAmbas:
         return 'Ambos con Flor';
-      case PointsReason.contraflorQuerida:
-        return 'Contraflor querida';
+      case PointsReason.conFlorEnvidoQuerido:
+        return 'Con Flor Envido querido';
+      case PointsReason.contraflorAlRestoQuerida:
+        return 'Contraflor al Resto querida';
       case PointsReason.conFlorMeAchico:
         return 'Con Flor me achico';
       case PointsReason.trucoNoQuerido:
@@ -111,8 +115,10 @@ class GameTexts {
         return '¡Falta envido!';
       case BetCall.flor:
         return '¡Flor!';
-      case BetCall.contraflor:
-        return '¡Contraflor!';
+      case BetCall.conFlorEnvido:
+        return '¡Con flor envido!';
+      case BetCall.contraflorAlResto:
+        return '¡Contraflor al resto!';
       case BetCall.truco:
         return '¡Truco!';
       case BetCall.retruco:
@@ -135,10 +141,16 @@ class GameTexts {
   ];
   static const List<String> foldPhrases = ['Me voy al mazo', 'Al mazo'];
 
-  static String responsePhrase(BetResponse r, Random rng) {
+  /// Lo que se dice al responder. [toFlorBet] indica que se responde a una
+  /// apuesta de flor (se quiere diciendo "Con flor quiero").
+  static String responsePhrase(
+    BetResponse r,
+    Random rng, {
+    bool toFlorBet = false,
+  }) {
     switch (r) {
       case BetResponse.quiero:
-        return _pick(rng, quieroPhrases);
+        return toFlorBet ? '¡Con flor quiero!' : _pick(rng, quieroPhrases);
       case BetResponse.noQuiero:
         return _pick(rng, noQuieroPhrases);
       case BetResponse.conFlorMeAchico:
