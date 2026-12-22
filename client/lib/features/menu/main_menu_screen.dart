@@ -4,6 +4,7 @@ import '../modes/game_session_factory.dart';
 import '../ranked/ranked_screen.dart';
 import '../ranked/ranked_service.dart';
 import 'play_modes_screen.dart';
+import 'rules_screen.dart';
 import 'widgets/menu_button.dart';
 import 'widgets/menu_logo.dart';
 
@@ -77,6 +78,16 @@ class MainMenuScreen extends StatelessWidget {
                             MaterialPageRoute<void>(
                               builder: (_) =>
                                   RankedScreen(rankedService: rankedService),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 14),
+                        MenuButton(
+                          label: 'Reglas',
+                          icon: Icons.menu_book_rounded,
+                          onPressed: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => const RulesScreen(),
                             ),
                           ),
                         ),

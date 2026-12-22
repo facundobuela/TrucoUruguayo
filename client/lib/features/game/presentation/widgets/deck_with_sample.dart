@@ -22,8 +22,10 @@ class DeckWithSample extends StatelessWidget {
   Widget build(BuildContext context) {
     const layers = 3; // bordes visibles que simulan el grosor del mazo
     const layerStep = 2.0;
-    final totalW = cardW * 1.68;
+    final totalW = cardW * 1.72;
     final totalH = cardH + layers * layerStep;
+    final sampleTop = -cardH * 0.28;
+    final sampleLeft = cardW * 0.58;
 
     return Semantics(
       button: true,
@@ -37,12 +39,13 @@ class DeckWithSample extends StatelessWidget {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              // Muestra: boca arriba, inclinada, asomando por la derecha/arriba.
+              // Muestra: boca arriba, elevada e inclinada para que el palo y número
+              // queden claramente visibles sin que el mazo los tape.
               Positioned(
-                left: cardW * 0.55,
-                top: 0,
+                left: sampleLeft,
+                top: sampleTop,
                 child: Transform.rotate(
-                  angle: 0.26,
+                  angle: 0.18,
                   child: PlayingCardFace(
                     sample.card,
                     width: cardW,
