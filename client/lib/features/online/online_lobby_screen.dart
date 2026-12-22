@@ -98,7 +98,9 @@ class _OnlineLobbyScreenState extends State<OnlineLobbyScreen> {
                 children: switch (_client.status) {
                   OnlineStatus.connecting => _message('Conectando...'),
                   OnlineStatus.disconnected => _message(
-                    'No pudimos conectarnos. Reintentando...',
+                    // En un alojamiento gratuito el servidor se apaga sin uso.
+                    'No pudimos conectarnos. Si el servidor estaba dormido, '
+                    'puede tardar un minuto. Reintentando...',
                     action: ('Reintentar ahora', _client.connect),
                   ),
                   OnlineStatus.replaced => _message(
