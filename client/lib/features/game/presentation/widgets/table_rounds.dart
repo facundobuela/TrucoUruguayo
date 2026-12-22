@@ -20,6 +20,7 @@ class TableRounds extends StatelessWidget {
     this.collectDuration = const Duration(milliseconds: 400),
     this.botThrowFrom = Offset.zero,
     this.playerThrowFrom = Offset.zero,
+    this.opponentLabel = 'El Bot',
   });
 
   final HandView? view;
@@ -41,6 +42,7 @@ class TableRounds extends StatelessWidget {
   /// relativo a su lugar en la mesa (mano del rival arriba, tu mano abajo).
   final Offset botThrowFrom;
   final Offset playerThrowFrom;
+  final String opponentLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -67,6 +69,7 @@ class TableRounds extends StatelessWidget {
         cardGap: 8,
         botFrom: botThrowFrom,
         playerFrom: playerThrowFrom,
+        opponentLabel: opponentLabel,
       ),
     );
 
@@ -99,6 +102,7 @@ class _RoundColumn extends StatelessWidget {
     required this.cardGap,
     required this.botFrom,
     required this.playerFrom,
+    required this.opponentLabel,
   });
 
   final PlayedRound r;
@@ -108,6 +112,7 @@ class _RoundColumn extends StatelessWidget {
   final double cardGap;
   final Offset botFrom;
   final Offset playerFrom;
+  final String opponentLabel;
 
   /// Inclinación inicial de la carta al tirarla: leve y distinta según la
   /// carta, para que no todas lleguen igual (determinista: sin azar).
@@ -127,7 +132,7 @@ class _RoundColumn extends StatelessWidget {
       resultLabel = 'Ganaste';
       resultColor = Colors.lightGreenAccent;
     } else if (r.result == me.other.asRoundWinner) {
-      resultLabel = 'Bot';
+      resultLabel = opponentLabel.replaceFirst('El Bot', 'Bot');
       resultColor = Colors.orangeAccent;
     } else if (r.result == RoundWinner.parda) {
       resultLabel = 'Parda';
@@ -211,13 +216,23 @@ class _TableCard extends StatelessWidget {
   Widget build(BuildContext context) {
     Color borderColor = Colors.black38;
     double borderWidth = 1.0;
-    List<BoxShadow> shadows = [const BoxShadow(color: Colors.black54, blurRadius: 4, offset: Offset(0, 2))];
+    List<BoxShadow> shadows = [
+      const BoxShadow(
+        color: Colors.black54,
+        blurRadius: 4,
+        offset: Offset(0, 2),
+      ),
+    ];
 
     if (isWinner) {
       borderColor = Colors.amberAccent;
       borderWidth = 2.8;
       shadows = [
-        const BoxShadow(color: Colors.amberAccent, blurRadius: 8, spreadRadius: 1),
+        const BoxShadow(
+          color: Colors.amberAccent,
+          blurRadius: 8,
+          spreadRadius: 1,
+        ),
       ];
     } else if (isParda) {
       borderColor = Colors.white70;
@@ -241,7 +256,11 @@ class _TableCard extends StatelessWidget {
           child: Text(
             '${card.number}\n${card.suit.displayName[0]}',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.black87, fontSize: 11, fontWeight: FontWeight.bold),
+            style: const TextStyle(
+              color: Colors.black87,
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       ),

@@ -110,6 +110,7 @@ class HandView {
         'mano': mano.name,
         'sampleCard': sample.toJson(),
         'myCards': [for (final c in myCards) c.id],
+        'myDealtCards': [for (final c in myDealtCards) c.id],
         'opponentCardsLeft': opponentCardsLeft,
         'table': [for (final r in table) r.toJson()],
         'scoreA': scoreA,
@@ -126,6 +127,54 @@ class HandView {
         'finished': finished,
         'matchWinner': matchWinner?.name,
         'iHaveFlor': iHaveFlor,
+        'myEnvidoPoints': myEnvidoPoints,
+        'myFlorPoints': myFlorPoints,
+        'raiseOwner': raiseOwner?.name,
         'legalActions': [for (final a in legalActions) a.toJson()],
       };
+
+  /// Reconstruye en el cliente la vista enviada por el servidor ([toJson]).
+  factory HandView.fromJson(Map<String, dynamic> j) {
+    Seat? seat(String key) =>
+        j[key] == null ? null : Seat.fromName(j[key] as String);
+    BetCall? bet(String key) =>
+        j[key] == null ? null : BetCall.fromWire(j[key] as String);
+    List<TrucoCard> cards(String key) =>
+        [for (final id in j[key] as List) TrucoCard.fromId(id as String)];
+
+    return HandView(
+      me: Seat.fromName(j['me'] as String),
+      mano: Seat.fromName(j['mano'] as String),
+      sample: Sample.fromId(
+          (j['sampleCard'] as Map<String, dynamic>)['id'] as String),
+      myCards: cards('myCards'),
+      myDealtCards: cards('myDealtCards'),
+      opponentCardsLeft: j['opponentCardsLeft'] as int,
+      table: [
+        for (final r in j['table'] as List)
+          PlayedRound.fromJson(r as Map<String, dynamic>)
+      ],
+      scoreA: j['scoreA'] as int,
+      scoreB: j['scoreB'] as int,
+      targetPoints: j['targetPoints'] as int,
+      trucoLevel: j['trucoLevel'] as int,
+      pendingTruco: bet('pendingTruco'),
+      pendingTrucoCaller: seat('pendingTrucoCaller'),
+      envidoSteps: EnvidoChain.fromJson(j['envido'] as List).steps,
+      envidoPending: j['envidoPending'] as bool,
+      florStage: FlorStage.values.byName(j['florStage'] as String),
+      pendingFlorBet: bet('pendingFlorBet'),
+      toAct: seat('toAct'),
+      finished: j['finished'] as bool,
+      matchWinner: seat('matchWinner'),
+      iHaveFlor: j['iHaveFlor'] as bool,
+      myEnvidoPoints: j['myEnvidoPoints'] as int,
+      myFlorPoints: j['myFlorPoints'] as int,
+      raiseOwner: seat('raiseOwner'),
+      legalActions: [
+        for (final a in j['legalActions'] as List)
+          GameAction.fromJson(a as Map<String, dynamic>)
+      ],
+    );
+  }
 }

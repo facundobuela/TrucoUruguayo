@@ -19,8 +19,9 @@ TrucoUruguayo/
 │   └── assets/            # Baraja española de 40 cartas, audios de cantos folclóricos
 │
 ├── server/                # Servidor autoritativo de partidas en tiempo real
-│   ├── src/               # Game rooms, matchmaking, WebSockets (WSS), Redis y PostgreSQL
-│   └── docker/            # Contenedores para despliegue local y producción
+│   ├── bin/               # Arranque (ver server/README.md para probarlo)
+│   ├── lib/               # Mesas, búsqueda de rival, cuentas y monedas (PostgreSQL)
+│   └── test/
 │
 ├── docs/                  # Especificaciones, arquitectura y contratos de comunicación
 │   ├── ARQUITECTURA.md    # Diseño de capas, diagramas de secuencia y eventos WS

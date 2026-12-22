@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'features/game/audio/game_audio.dart';
 import 'features/menu/main_menu_screen.dart';
 import 'features/modes/game_session_factory.dart';
+import 'features/online/online_client.dart';
 import 'features/ranked/ranked_service.dart';
 
 /// Aplicación raíz: tema oscuro verde paño y menú principal.
@@ -11,17 +12,20 @@ import 'features/ranked/ranked_service.dart';
 ///   funcionan los tests, que no tienen plugins de audio).
 /// - [sessionFactory]: cómo se arma la partida de cada modo.
 /// - [rankedService]: partidas clasificatorias (hoy no disponible).
+/// - [createOnlineClient]: conexión con el servidor de partidas online.
 class TrucoApp extends StatelessWidget {
   const TrucoApp({
     super.key,
     this.audio,
     this.sessionFactory,
     this.rankedService,
+    this.createOnlineClient,
   });
 
   final GameAudio? audio;
   final GameSessionFactory? sessionFactory;
   final RankedService? rankedService;
+  final OnlineClient Function()? createOnlineClient;
 
   /// Tema de toda la app (también lo usan los tests de la pantalla de juego).
   static ThemeData get theme => ThemeData(
@@ -40,6 +44,7 @@ class TrucoApp extends StatelessWidget {
         sessionFactory:
             sessionFactory ?? DefaultGameSessionFactory(audio: audio),
         rankedService: rankedService ?? const UnavailableRankedService(),
+        createOnlineClient: createOnlineClient,
       ),
     );
   }

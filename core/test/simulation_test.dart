@@ -120,6 +120,10 @@ void checkInvariants(TrucoHand h) {
   // Vista filtrada: nada del rival que no haya jugado.
   for (final s in Seat.values) {
     final json = jsonEncode(HandView.of(h, s).toJson());
+    // El cliente online reconstruye exactamente la misma vista.
+    final parsed =
+        HandView.fromJson(jsonDecode(json) as Map<String, dynamic>);
+    expect(jsonEncode(parsed.toJson()), json);
     for (final c in h.cardsOf(s.other)) {
       expect(json.contains('"${c.id}"'), false,
           reason: 'la vista de ${s.name} filtra ${c.id}');
@@ -168,6 +172,11 @@ void main() {
           final ev = h.apply(seat, action);
           for (final e in ev) {
             seenEvents.add(e.toJson()['type'] as String);
+            final json = jsonEncode(e.toJson());
+            final parsed =
+                GameEvent.fromJson(jsonDecode(json) as Map<String, dynamic>);
+            expect(parsed.runtimeType, e.runtimeType);
+            expect(jsonEncode(parsed.toJson()), json);
           }
           steps++;
           expect(steps < 80, true, reason: 'la mano no converge');
@@ -330,12 +339,12 @@ void main() {
   });
 
   group('Protocolo', () {
-    test('HAND_DEALT sólo contiene las cartas del destinatario y la muestra', () {
+    test('el estado sólo contiene las cartas del destinatario y la muestra', () {
       final match = TrucoMatch();
       final h = match.startHand();
       final va = HandView.of(h, Seat.a);
-      final msg = jsonEncode(Protocol.handDealtMessage(va,
-          commitment: h.deckCommitment));
+      final msg = jsonEncode(Protocol.stateMessage(va,
+          handNumber: match.handNumber, events: h.log));
       for (final c in h.dealtCardsOf(Seat.b)) {
         expect(msg.contains('"${c.id}"'), false);
       }

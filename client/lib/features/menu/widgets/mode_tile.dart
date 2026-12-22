@@ -24,14 +24,22 @@ void showComingSoon(BuildContext context, GameMode mode, {String? message}) {
 /// Fila del menú de modos. Los modos que todavía no están disponibles se ven
 /// atenuados y con la etiqueta "Próximamente", pero se pueden tocar (avisan).
 class ModeTile extends StatelessWidget {
-  const ModeTile({super.key, required this.mode, required this.onTap});
+  const ModeTile({
+    super.key,
+    required this.mode,
+    required this.onTap,
+    this.available,
+  });
 
   final GameMode mode;
   final VoidCallback onTap;
 
+  /// Si se puede jugar; por defecto, lo que diga el modo.
+  final bool? available;
+
   @override
   Widget build(BuildContext context) {
-    final enabled = mode.isPlayable;
+    final enabled = available ?? mode.isPlayable;
     return Semantics(
       button: true,
       enabled: enabled,
