@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../modes/game_session_factory.dart';
+import '../online/online_client.dart';
 import '../ranked/ranked_screen.dart';
 import '../ranked/ranked_service.dart';
 import 'credits_screen.dart';
@@ -15,10 +16,12 @@ class MainMenuScreen extends StatelessWidget {
     super.key,
     required this.sessionFactory,
     required this.rankedService,
+    this.createOnlineClient,
   });
 
   final GameSessionFactory sessionFactory;
   final RankedService rankedService;
+  final OnlineClient Function()? createOnlineClient;
 
   @override
   Widget build(BuildContext context) {
@@ -66,6 +69,7 @@ class MainMenuScreen extends StatelessWidget {
                             MaterialPageRoute<void>(
                               builder: (_) => PlayModesScreen(
                                 sessionFactory: sessionFactory,
+                                createOnlineClient: createOnlineClient,
                               ),
                             ),
                           ),

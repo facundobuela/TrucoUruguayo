@@ -3,15 +3,35 @@ import 'package:flutter/material.dart';
 import '../game/presentation/game_screen.dart';
 import '../modes/game_mode.dart';
 import '../modes/game_session_factory.dart';
+import '../online/online_client.dart';
+import '../online/online_lobby_screen.dart';
 import 'widgets/mode_tile.dart';
 
 /// "Jugar": elegir el modo. Sólo los modos disponibles abren una partida.
 class PlayModesScreen extends StatelessWidget {
-  const PlayModesScreen({super.key, required this.sessionFactory});
+  const PlayModesScreen({
+    super.key,
+    required this.sessionFactory,
+    this.createOnlineClient,
+  });
 
   final GameSessionFactory sessionFactory;
 
+  /// Conexión con el servidor de partidas; `null` si la app no tiene uno.
+  final OnlineClient Function()? createOnlineClient;
+
+  bool _isOnline(GameMode mode) =>
+      mode == GameModes.vsPlayer && createOnlineClient != null;
+
   void _open(BuildContext context, GameMode mode) {
+    if (_isOnline(mode)) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => OnlineLobbyScreen(createClient: createOnlineClient!),
+        ),
+      );
+      return;
+    }
     if (!mode.isPlayable) {
       showComingSoon(context, mode);
       return;
@@ -59,7 +79,11 @@ class PlayModesScreen extends StatelessWidget {
                   ),
                 ),
                 for (final mode in GameModes.casual) ...[
-                  ModeTile(mode: mode, onTap: () => _open(context, mode)),
+                  ModeTile(
+                    mode: mode,
+                    available: mode.isPlayable || _isOnline(mode),
+                    onTap: () => _open(context, mode),
+                  ),
                   const SizedBox(height: 12),
                 ],
               ],

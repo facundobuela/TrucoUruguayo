@@ -40,9 +40,17 @@ dependencies:
   # Efectos de sonido y voces de la partida.
   audioplayers: ^6.0.0
 
+  # Partidas online: conexión con el servidor y cuenta recordada.
+  web_socket_channel: ^3.0.3
+  shared_preferences: ^2.5.6
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
+  # Las pruebas del modo online usan el servidor de verdad.
+  truco_server:
+    path: ../server
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -50,6 +58,7 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  stream_channel: ^2.1.4
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

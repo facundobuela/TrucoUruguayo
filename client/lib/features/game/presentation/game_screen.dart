@@ -76,7 +76,7 @@ class _GameScreenState extends State<GameScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('¿Abandonar la partida?'),
-        content: const Text('Se perderá el progreso de esta partida.'),
+        content: Text(_controller.leaveWarning),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -89,7 +89,9 @@ class _GameScreenState extends State<GameScreen> {
         ],
       ),
     );
-    if (leave == true && mounted) _exitToMenu();
+    if (leave != true || !mounted) return;
+    _controller.leaveMatch();
+    _exitToMenu();
   }
 
   void _perform(GameAction action) {
@@ -115,7 +117,13 @@ class _GameScreenState extends State<GameScreen> {
         return PopScope(
           canPop: false,
           onPopInvokedWithResult: (didPop, result) {
-            if (!didPop) _confirmExit();
+            if (didPop) return;
+            // Terminada una partida online no queda nada que abandonar.
+            if (_controller.isMatchOver && !_controller.canStartNewMatch) {
+              _exitToMenu();
+            } else {
+              _confirmExit();
+            }
           },
           child: Scaffold(
             backgroundColor: const Color(0xFF1B3B2B), // Verde paño
@@ -144,11 +152,12 @@ class _GameScreenState extends State<GameScreen> {
                       : 'Activar sonido',
                   onPressed: _controller.toggleSound,
                 ),
-                IconButton(
-                  icon: const Icon(Icons.refresh),
-                  tooltip: 'Reiniciar partida',
-                  onPressed: _controller.startNewMatch,
-                ),
+                if (_controller.canStartNewMatch)
+                  IconButton(
+                    icon: const Icon(Icons.refresh),
+                    tooltip: 'Reiniciar partida',
+                    onPressed: _controller.startNewMatch,
+                  ),
               ],
             ),
             // Con la letra del sistema muy grande la mesa no entra en
@@ -176,12 +185,15 @@ class _GameScreenState extends State<GameScreen> {
                           view: view,
                           handNumber: _controller.handNumber,
                           isCompact: isCompactH,
+                          opponentName: _controller.opponentName,
                         ),
 
                         // 2. Barra de estado legible
                         StatusBar(
                           message: _controller.statusMessage,
                           isThinking: _controller.isOpponentThinking,
+                          opponentLabel: _controller.opponentLabel,
+                          secondsLeft: _controller.turnSecondsLeft,
                         ),
 
                         // 3. Tapete central (mazo, rival, rondas, globos)
@@ -193,7 +205,12 @@ class _GameScreenState extends State<GameScreen> {
                             isMatchOver: _controller.isMatchOver,
                             matchWinner: _controller.matchWinner,
                             onNextHand: _controller.startNextHand,
-                            onNewMatch: _controller.startNewMatch,
+                            onNewMatch: _controller.canStartNewMatch
+                                ? _controller.startNewMatch
+                                : null,
+                            matchResultDetail: _controller.matchResultDetail,
+                            isWaitingNextHand: _controller.isWaitingNextHand,
+                            opponentLabel: _controller.opponentLabel,
                             collectedRounds: _controller.collectedRounds,
                             roundPhase: _controller.roundPhase,
                             collectDuration: _controller.roundCollectDuration,

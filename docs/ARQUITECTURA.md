@@ -60,30 +60,33 @@ Para evitar desincronizaciones de reglas entre el juego offline y online:
 
 Toda la comunicación de partida utiliza mensajes en formato JSON estandarizado:
 
-### 3.1 Eventos Cliente -> Servidor (Acciones de Jugador)
-- `PLAY_CARD`: Tirar una carta a la mesa (`{ cardId: "espada_2" }`).
-- `CALL_BET`: Realizar un canto (`{ betType: "ENVIDO" | "FLOR" | "TRUCO" | "RETRUCO" | ... }`).
-- `RESPOND_BET`: Responder a un canto (`{ response: "QUIERO" | "NO_QUIERO" | "REVIRAR" }`).
-- `SEND_SIGNAL`: Enviar seña facial al compañero (`{ signalType: "CEJAS" | "GUINO" | "BOCA" | ... }`).
-- `FOLD_HAND`: Irse al mazo.
-- `HEARTBEAT`: Ping periódico cada 5 segundos para verificar conexión activa.
+El punto de entrada es `/ws`. Los nombres están en `core/lib/src/protocol/messages.dart`.
 
-### 3.2 Eventos Servidor -> Cliente (Actualizaciones de Estado)
-- `HAND_DEALT`: Cartas repartidas al cliente (sólo sus 3 cartas) y la Muestra (`{ myCards: [...], sampleCard: {...} }`).
-- `CARD_PLAYED`: Una carta fue jugada en la mesa por un jugador (`{ playerId: "p1", card: {...} }`).
-- `BET_CALLED`: Un jugador realizó un canto (`{ playerId: "p2", betType: "TRUCO" }`).
-- `ROUND_RESOLVED`: Fin de una ronda (`{ winnerPlayerId: "p1", isTied: false }`).
-- `HAND_SCORED`: Puntuación final de la mano tras cantos y rondas (`{ scoreA: 15, scoreB: 12 }`).
-- `SIGNAL_RECEIVED`: Seña emitida por el compañero (sólo enviada al socket del compañero).
-- `RECONNECT_SNAPSHOT`: Snapshot completo del estado de la mesa al reconectarse tras un fallo de red.
+### 3.1 Cliente -> Servidor
+- `HELLO`: primer mensaje (`{ token?, name? }`). Sin token crea una cuenta de invitado; con token retoma la cuenta y la partida en curso.
+- `QUICK_MATCH` / `CANCEL_QUEUE`: busca rival (si no aparece nadie, juega un bot) o deja de buscar.
+- `CREATE_ROOM` / `JOIN_ROOM`: sala privada con código (`{ code }`).
+- `PLAY_CARD` (`{ cardId: "espada_2" }`), `CALL_BET` (`{ betType }`), `RESPOND_BET` (`{ response }`), `FOLD_HAND`: jugadas.
+- `NEXT_HAND`: listo para la mano siguiente.
+- `LEAVE_MATCH`: abandona y pierde.
+- `HEARTBEAT`: el servidor lo contesta igual.
+
+### 3.2 Servidor -> Cliente
+- `WELCOME`: cuenta, saldo y premios vigentes. Trae el `token` sólo si la cuenta es nueva.
+- `QUEUE_WAITING`, `QUEUE_CANCELLED`, `ROOM_CREATED`: estado de la espera.
+- `MATCH_STARTED`: asiento propio, rival, si es un bot y cuántas monedas paga ganar.
+- `EVENTS`: lo que acaba de pasar y la vista actualizada del destinatario (`HandView`), que incluye sus jugadas posibles.
+- `RECONNECT_SNAPSHOT`: la vista completa, al volver de un corte.
+- `OPPONENT_DISCONNECTED` / `OPPONENT_RECONNECTED`.
+- `MATCH_ENDED`: ganador, motivo, monedas ganadas y saldo. Incluye las semillas de los mazos para auditar los repartos; no se revelan antes porque descubren cartas no mostradas.
+- `ERROR`: `{ code, message }`.
 
 ---
 
-## 4. Estrategia de Escalado y Tolerancia a Fallos
+## 4. Tolerancia a Fallos
 
-1. **Persistencia Efímera en Redis**:
-   - Cada mesa activa (`room:<roomId>`) persiste su estado actual en Redis serializado en JSON/MsgPack.
-   - Permite que si el proceso de servidor se reinicia, el estado de la mesa se rehidrate instantáneamente en $< 20\text{ ms}$.
-2. **Ventana de Reconexión de 45 segundos**:
-   - Si se interrumpe el socket de un jugador, el servidor congela el temporizador de turno y entra en estado `DISCONNECTED_WAITING`.
-   - Si no reconecta en 45 segundos, entra el bot de IA a reemplazarlo temporalmente o se adjudica abandono.
+1. **Un solo proceso**: las mesas activas viven en la memoria del servidor; PostgreSQL guarda cuentas, partidas e historial de monedas. Al reiniciarse, las partidas en curso se anulan. Redis y varios procesos quedan para cuando la cantidad de jugadores lo justifique.
+2. **Ventana de reconexión de 45 segundos**: si se corta un jugador, su turno se congela y el rival ve la espera. Si no vuelve, pierde. Hay un máximo de 120 segundos por partida.
+3. **Turnos de 30 segundos**: al vencer se juega solo (la carta más baja, o "No quiero"). A la tercera vez seguida, pierde.
+
+La configuración está en [server/README.md](../server/README.md).

@@ -9,12 +9,14 @@ class SpeechBubble extends StatelessWidget {
     required this.isMine,
     required this.tailUp,
     required this.maxWidth,
+    this.opponentLabel = 'El Bot',
   });
 
   final BubbleMsg msg;
   final bool isMine;
   final bool tailUp;
   final double maxWidth;
+  final String opponentLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +28,7 @@ class SpeechBubble extends StatelessWidget {
     );
     return Semantics(
       liveRegion: true,
-      label: '${isMe ? 'Vos' : 'El Bot'}: ${msg.text}',
+      label: '${isMe ? 'Vos' : opponentLabel}: ${msg.text}',
       child: ExcludeSemantics(
         child: TweenAnimationBuilder<double>(
           key: ValueKey(msg.id),
@@ -48,12 +50,19 @@ class SpeechBubble extends StatelessWidget {
               children: [
                 if (tailUp) tail,
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 9,
+                  ),
                   decoration: BoxDecoration(
                     color: bg,
                     borderRadius: BorderRadius.circular(18),
                     boxShadow: const [
-                      BoxShadow(color: Colors.black45, blurRadius: 8, offset: Offset(0, 3)),
+                      BoxShadow(
+                        color: Colors.black45,
+                        blurRadius: 8,
+                        offset: Offset(0, 3),
+                      ),
                     ],
                   ),
                   child: Text(

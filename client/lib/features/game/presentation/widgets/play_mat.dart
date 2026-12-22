@@ -29,6 +29,9 @@ class PlayMat extends StatelessWidget {
     this.collectDuration = const Duration(milliseconds: 400),
     this.playerThrowDx = 0,
     this.onExitToMenu,
+    this.matchResultDetail,
+    this.isWaitingNextHand = false,
+    this.opponentLabel = 'El Bot',
   });
 
   final HandView? view;
@@ -39,7 +42,9 @@ class PlayMat extends StatelessWidget {
   final bool isMatchOver;
   final Seat? matchWinner;
   final VoidCallback onNextHand;
-  final VoidCallback onNewMatch;
+
+  /// Si es null no se ofrece "Nueva Partida" al terminar.
+  final VoidCallback? onNewMatch;
 
   /// Rondas ya recogidas al mazo (no se dibujan sobre la mesa).
   final int collectedRounds;
@@ -54,6 +59,13 @@ class PlayMat extends StatelessWidget {
 
   /// Si no es null, al terminar la partida se ofrece "Volver al menú".
   final VoidCallback? onExitToMenu;
+
+  /// Aclaración bajo el resultado de la partida.
+  final String? matchResultDetail;
+
+  /// Ya se pidió la mano siguiente y falta el rival.
+  final bool isWaitingNextHand;
+  final String opponentLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -167,6 +179,7 @@ class PlayMat extends StatelessWidget {
               bottom: 0,
               child: Center(
                 child: TableRounds(
+                  opponentLabel: opponentLabel,
                   view: view,
                   cardW: tableCardW,
                   cardH: tableCardH,
@@ -191,6 +204,7 @@ class PlayMat extends StatelessWidget {
                         child: SpeechBubble(
                           msg: bubble!,
                           isMine: false,
+                          opponentLabel: opponentLabel,
                           tailUp: true,
                           maxWidth: matW * 0.7,
                         ),
@@ -212,7 +226,7 @@ class PlayMat extends StatelessWidget {
 
             // Cartel de fin de mano o de partida (una vez despejada la mesa)
             if (view != null &&
-                view!.finished &&
+                (view!.finished || isMatchOver) &&
                 roundPhase == RoundCollectPhase.none)
               Center(
                 child: Card(
@@ -230,11 +244,13 @@ class PlayMat extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          isMatchOver
-                              ? (matchWinner == me
-                                    ? '¡GANASTE EL PARTIDO!'
-                                    : 'PERDISTE EL PARTIDO')
-                              : 'Mano Finalizada',
+                          !isMatchOver
+                              ? 'Mano Finalizada'
+                              : matchWinner == null
+                              ? 'PARTIDO ANULADO'
+                              : matchWinner == me
+                              ? '¡GANASTE EL PARTIDO!'
+                              : 'PERDISTE EL PARTIDO',
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -242,26 +258,43 @@ class PlayMat extends StatelessWidget {
                           ),
                           textAlign: TextAlign.center,
                         ),
+                        if (isMatchOver && matchResultDetail != null) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            matchResultDetail!,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 14),
+                          ),
+                        ],
                         const SizedBox(height: 14),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green[800],
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 20,
-                              vertical: 12,
+                        if (!isMatchOver || onNewMatch != null)
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.green[800],
+                              foregroundColor: Colors.white,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 20,
+                                vertical: 12,
+                              ),
+                              minimumSize: const Size(140, 44),
                             ),
-                            minimumSize: const Size(140, 44),
-                          ),
-                          onPressed: isMatchOver ? onNewMatch : onNextHand,
-                          child: Text(
-                            isMatchOver ? 'Nueva Partida' : 'Siguiente Mano',
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.bold,
+                            onPressed: isMatchOver
+                                ? onNewMatch
+                                : isWaitingNextHand
+                                ? null
+                                : onNextHand,
+                            child: Text(
+                              isMatchOver
+                                  ? 'Nueva Partida'
+                                  : isWaitingNextHand
+                                  ? 'Esperando al rival...'
+                                  : 'Siguiente Mano',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
-                        ),
                         if (isMatchOver && onExitToMenu != null) ...[
                           const SizedBox(height: 8),
                           TextButton(

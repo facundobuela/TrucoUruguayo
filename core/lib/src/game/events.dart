@@ -19,6 +19,10 @@ enum PointsReason {
 
   final String wire;
   const PointsReason(this.wire);
+
+  static PointsReason fromWire(String w) => PointsReason.values.firstWhere(
+      (r) => r.wire == w,
+      orElse: () => throw FormatException('Motivo inválido: $w'));
 }
 
 /// Evento público de la mano. Todo lo que contiene lo pueden ver ambos
@@ -27,6 +31,70 @@ enum PointsReason {
 sealed class GameEvent {
   const GameEvent();
   Map<String, dynamic> toJson();
+
+  /// Interpreta un evento enviado por el servidor ([toJson]).
+  static GameEvent fromJson(Map<String, dynamic> j) {
+    Seat seat(String key) => Seat.fromName(j[key] as String);
+    switch (j['type']) {
+      case 'HAND_STARTED':
+        return HandStartedEvent(
+          mano: seat('mano'),
+          sample: Sample.fromId(
+              (j['sampleCard'] as Map<String, dynamic>)['id'] as String),
+          scoreA: j['scoreA'] as int,
+          scoreB: j['scoreB'] as int,
+          deckCommitment: j['deckCommitment'] as String?,
+        );
+      case 'CARD_PLAYED':
+        return CardPlayedEvent(
+          seat('playerId'),
+          TrucoCard.fromId((j['card'] as Map<String, dynamic>)['id'] as String),
+          j['round'] as int,
+        );
+      case 'BET_CALLED':
+        return BetCalledEvent(
+            seat('playerId'), BetCall.fromWire(j['betType'] as String));
+      case 'BET_RESPONDED':
+        return BetRespondedEvent(
+            seat('playerId'), BetResponse.fromWire(j['response'] as String));
+      case 'ENVIDO_ANNULLED':
+        return const EnvidoAnnulledEvent();
+      case 'ENVIDO_RESOLVED':
+        return EnvidoResolvedEvent(
+          winner: seat('winner'),
+          manoPoints: j['manoPoints'] as int,
+          piePoints: j['piePoints'] as int?,
+          pointsAwarded: j['pointsAwarded'] as int,
+        );
+      case 'FLOR_COMPARED':
+        return FlorComparedEvent(
+          winner: seat('winner'),
+          scoreA: j['scoreA'] as int,
+          scoreB: j['scoreB'] as int,
+          pointsAwarded: j['pointsAwarded'] as int,
+        );
+      case 'POINTS_AWARDED':
+        return PointsAwardedEvent(seat('playerId'), j['points'] as int,
+            PointsReason.fromWire(j['reason'] as String));
+      case 'ROUND_RESOLVED':
+        return RoundResolvedEvent(
+          j['round'] as int,
+          j['isTied'] as bool
+              ? RoundWinner.parda
+              : seat('winnerPlayerId').asRoundWinner,
+        );
+      case 'HAND_SCORED':
+        return HandFinishedEvent(
+          winner: j['winnerPlayerId'] == null ? null : seat('winnerPlayerId'),
+          scoreA: j['scoreA'] as int,
+          scoreB: j['scoreB'] as int,
+        );
+      case 'MATCH_FINISHED':
+        return MatchFinishedEvent(seat('winnerPlayerId'));
+      default:
+        throw FormatException('Evento desconocido: ${j['type']}');
+    }
+  }
 }
 
 final class HandStartedEvent extends GameEvent {
