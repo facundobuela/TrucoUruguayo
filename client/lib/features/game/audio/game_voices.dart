@@ -3,7 +3,7 @@ import 'voice_durations.dart';
 /// Relaciona lo que dice un globo de texto con el audio que lo acompaña.
 ///
 /// Los audios están en `assets/audio/voice/<player|rival>/<clave>.mp3` y se
-/// generan con `tools/generate_audio.py` (o se reemplazan por grabaciones con
+/// generan con `tools/generate_voices.py` (o se reemplazan por grabaciones con
 /// los mismos nombres).
 class GameVoices {
   GameVoices._();

@@ -201,4 +201,35 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   });
+
+  group('Créditos', () {
+    for (final size in const [Size(360, 640), Size(800, 600)]) {
+      testWidgets(
+        'desde el menú muestra el crédito de las voces en '
+        '${size.width.toInt()}x${size.height.toInt()}',
+        (WidgetTester tester) async {
+          _setSize(tester, size);
+          await tester.pumpWidget(const TrucoApp());
+          await tester.ensureVisible(find.text('Créditos'));
+          await tester.tap(find.text('Créditos'));
+          await tester.pumpAndSettle();
+
+          // Atribución exigida por la licencia de las grabaciones.
+          expect(find.textContaining('CC BY-SA 4.0'), findsOneWidget);
+          expect(find.text('https://www.openslr.org/61/'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+
+          await tester.scrollUntilVisible(
+            find.text('Licencias de software'),
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.tap(find.text('Licencias de software'));
+          await tester.pumpAndSettle();
+          expect(find.byType(LicensePage), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  });
 }

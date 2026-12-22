@@ -8,13 +8,15 @@ voice/player/<clave>.mp3  TU voz (cantos, respuestas, tantos)
 voice/rival/<clave>.mp3   voz del rival (mismas claves)
 ```
 
-## ⚠️ Estado: marcadores de posición
-Todos estos audios están **generados por computadora** con `tools/generate_audio.py`:
-los efectos se sintetizan con numpy y las voces con **espeak-ng** (voz robótica).
-Sirven para desarrollar y probar el ritmo del juego, **no para publicar**.
+## Origen de los audios
+- **Voces** (`tools/generate_voices.py`): Chatterbox multilingüe, una red neuronal que copia
+  el timbre y el acento de grabaciones de dos hombres argentinos (`tools/voice_refs/`). Whisper
+  comprueba que cada frase diga lo que corresponde.
+- **Efectos** (`tools/generate_audio.py`): capas de sonidos de cartas, papel y madera de
+  *SFX Kit by Wyzowl*.
 
-Para publicar, reemplazá las voces por grabaciones reales (RF-20: "locuciones típicas
-con audio folclórico") **con exactamente los mismos nombres de archivo**, y luego
+Para usar grabaciones propias (RF-20: "locuciones típicas con audio folclórico"), reemplazá
+los MP3 **con exactamente los mismos nombres de archivo**. Siempre que cambies las voces,
 recalculá las duraciones:
 
 ```
@@ -32,8 +34,12 @@ python3 tools/generate_audio.py --manifest-only
 El test `test/game_voices_test.dart` falla si falta alguno.
 
 ## Licencias
-- `espeak-ng` es GPL-3; el audio que genera se usa aquí sólo como marcador de posición.
-- **No uses las voces MBROLA** (`--engine mbrola`): su licencia prohíbe incorporarlas a un
-  producto que se venda o con fines comerciales. Esa opción existe sólo para probar en local.
+- Chatterbox (Resemble AI): MIT. Agrega a las voces una marca de agua inaudible que indica
+  que son generadas.
+- `tools/voice_refs/*.flac`: fragmentos de *Crowdsourced high-quality Argentinian Spanish
+  speech data set* (Google, https://www.openslr.org/61/), locutores 9697 y 8784, unidos y
+  convertidos a 24 kHz. Licencia CC BY-SA 4.0: hay que **atribuir la fuente**. El crédito
+  está en la app, en `lib/features/menu/credits_screen.dart`; actualizalo si cambiás las voces.
+- SFX Kit by Wyzowl (paquete npm `@fastmotion/sfx`): CC0 1.0, sin atribución obligatoria.
 - Cualquier grabación, banco de sonidos o voz de terceros que agregues debe permitir uso
   comercial; verificá su licencia antes de publicar.
