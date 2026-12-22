@@ -14,6 +14,13 @@ class DeckWithSample extends StatelessWidget {
     required this.cardH,
   });
 
+  /// Ancho total respecto del ancho de una carta.
+  static const widthFactor = 1.72;
+
+  /// Cuánto asoma la muestra por encima del mazo, respecto del alto de una
+  /// carta. Forma parte del widget para que esa zona también responda al toque.
+  static const sampleRise = 0.28;
+
   final Sample sample;
   final double cardW;
   final double cardH;
@@ -22,8 +29,10 @@ class DeckWithSample extends StatelessWidget {
   Widget build(BuildContext context) {
     const layers = 3; // bordes visibles que simulan el grosor del mazo
     const layerStep = 2.0;
-    final totalW = cardW * 1.68;
+    final totalW = cardW * widthFactor;
     final totalH = cardH + layers * layerStep;
+    final deckTop = cardH * sampleRise;
+    final sampleLeft = cardW * 0.58;
 
     return Semantics(
       button: true,
@@ -33,16 +42,17 @@ class DeckWithSample extends StatelessWidget {
         onTap: () => showSampleDialog(context, sample),
         child: SizedBox(
           width: totalW,
-          height: totalH + (sample.sampleIsPiece ? 18 : 0),
+          height: deckTop + totalH + (sample.sampleIsPiece ? 18 : 0),
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              // Muestra: boca arriba, inclinada, asomando por la derecha/arriba.
+              // Muestra: boca arriba, elevada e inclinada para que el palo y número
+              // queden claramente visibles sin que el mazo los tape.
               Positioned(
-                left: cardW * 0.55,
+                left: sampleLeft,
                 top: 0,
                 child: Transform.rotate(
-                  angle: 0.26,
+                  angle: 0.18,
                   child: PlayingCardFace(
                     sample.card,
                     width: cardW,
@@ -56,7 +66,7 @@ class DeckWithSample extends StatelessWidget {
               for (var k = layers; k >= 1; k--)
                 Positioned(
                   left: 0,
-                  top: k * layerStep,
+                  top: deckTop + k * layerStep,
                   child: Container(
                     width: cardW,
                     height: cardH,
@@ -69,13 +79,17 @@ class DeckWithSample extends StatelessWidget {
                 ),
 
               // Dorso superior del mazo.
-              Positioned(left: 0, top: 0, child: CardBack(width: cardW, height: cardH)),
+              Positioned(
+                left: 0,
+                top: deckTop,
+                child: CardBack(width: cardW, height: cardH),
+              ),
 
               // Si la muestra es una pieza, el 12 del palo toma su lugar.
               if (sample.sampleIsPiece)
                 Positioned(
                   left: 0,
-                  top: totalH + 2,
+                  top: deckTop + totalH + 2,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     decoration: BoxDecoration(

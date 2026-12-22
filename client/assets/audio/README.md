@@ -27,9 +27,10 @@ python3 tools/generate_audio.py --manifest-only
 `lib/features/game/audio/voice_durations.dart`).
 
 ## Claves de voz
-`envido`, `envido_envido`, `real_envido`, `falta_envido`, `flor`, `contraflor`, `truco`,
+`envido`, `envido_envido`, `real_envido`, `falta_envido`, `flor`, `con_flor_envido`,
+`contraflor_al_resto`, `truco`,
 `retruco` ("Quiero retruco"), `vale_cuatro` ("Quiero vale cuatro"), `quiero`, `quiero_dale`,
-`no_quiero`, `no_no_quiero`, `con_flor_me_achico`, `me_voy_al_mazo`, `al_mazo`, `son_buenas`,
+`no_quiero`, `no_no_quiero`, `con_flor_quiero`, `con_flor_me_achico`, `me_voy_al_mazo`, `al_mazo`, `son_buenas`,
 `tengo_0` … `tengo_59` (envido) y `flor_de_20` … `flor_de_87`.
 El test `test/game_voices_test.dart` falla si falta alguno.
 

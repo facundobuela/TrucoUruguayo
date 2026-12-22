@@ -6,6 +6,7 @@ import 'package:truco_client/features/game/controller/offline_game_controller.da
 import 'package:truco_client/features/game/presentation/game_screen.dart';
 import 'package:truco_client/features/modes/game_mode.dart';
 import 'package:truco_client/features/ranked/ranked_service.dart';
+import 'package:truco_core/truco_core.dart';
 
 /// Servicio clasificatorio de mentira que "ya funciona": prueba que la
 /// estructura deja enchufar una implementación real sin tocar la pantalla.
@@ -30,7 +31,7 @@ void _setSize(WidgetTester tester, Size size) {
 
 void main() {
   group('Menú principal', () {
-    testWidgets('muestra el título y los botones Jugar y Partidas Elo', (
+    testWidgets('muestra el título y los botones Jugar, Partidas Elo y Reglas', (
       WidgetTester tester,
     ) async {
       _setSize(tester, const Size(440, 956));
@@ -39,6 +40,7 @@ void main() {
       expect(find.text('TRUCO URUGUAYO'), findsOneWidget);
       expect(find.text('Jugar'), findsOneWidget);
       expect(find.text('Partidas Elo'), findsOneWidget);
+      expect(find.text('Reglas'), findsOneWidget);
       expect(find.text('Próximamente'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -198,6 +200,101 @@ void main() {
       await tester.tap(find.text('Clasificatoria 1 vs 1'));
       await tester.pumpAndSettle();
       expect(find.byType(GameScreen), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('Reglas', () {
+    testWidgets('abre la pantalla y muestra los 4 apartados pedidos', (
+      WidgetTester tester,
+    ) async {
+      _setSize(tester, const Size(440, 956));
+      await tester.pumpWidget(const TrucoApp());
+      await tester.tap(find.text('Reglas'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Reglas'), findsWidgets);
+      expect(find.text('Táctica y objetivo'), findsOneWidget);
+      expect(find.text('Cartas'), findsOneWidget);
+      expect(find.text('Valor del Envido'), findsOneWidget);
+      expect(find.text('Valor de la Flor'), findsOneWidget);
+
+      // Verificamos contenidos clave
+      expect(find.textContaining('30 puntos'), findsWidgets);
+      expect(find.textContaining('Mayor (30 pts)'), findsOneWidget);
+      expect(find.textContaining('Perico (27 pts)'), findsOneWidget);
+      expect(find.textContaining('Carta Sustituta'), findsOneWidget);
+      expect(find.textContaining('Precedencia absoluta'), findsOneWidget);
+      expect(find.textContaining('47 puntos'), findsOneWidget);
+      expect(find.textContaining('Las Negras'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('los cantos y máximos coinciden con el motor del juego', (
+      WidgetTester tester,
+    ) async {
+      _setSize(tester, const Size(440, 956));
+      await tester.pumpWidget(const TrucoApp());
+      await tester.tap(find.text('Reglas'));
+      await tester.pumpAndSettle();
+
+      const sample = Sample(TrucoCard(3, Suit.oro));
+      int flor(List<TrucoCard> hand) =>
+          FlorCalculator.evaluate(hand, sample).score;
+      final maxPlain = flor(const [
+        TrucoCard(7, Suit.copa),
+        TrucoCard(6, Suit.copa),
+        TrucoCard(5, Suit.copa),
+      ]);
+      final maxPieces = flor(const [
+        TrucoCard(2, Suit.oro),
+        TrucoCard(4, Suit.oro),
+        TrucoCard(5, Suit.oro),
+      ]);
+      expect(find.textContaining('máx. $maxPlain pts'), findsOneWidget);
+      expect(
+        find.textContaining('Máximo absoluto de Flor: $maxPieces puntos'),
+        findsOneWidget,
+      );
+
+      // Sólo se explican los cantos de flor que el juego permite.
+      expect(find.textContaining('• Con Flor Envido:'), findsOneWidget);
+      expect(find.textContaining('• Contraflor al Resto:'), findsOneWidget);
+      expect(find.textContaining('• Con Flor me achico:'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    for (final size in const [
+      Size(360, 640),
+      Size(390, 844),
+      Size(440, 956),
+    ]) {
+      testWidgets(
+        'sin overflow en ${size.width.toInt()}x${size.height.toInt()}',
+        (WidgetTester tester) async {
+          _setSize(tester, size);
+          await tester.pumpWidget(const TrucoApp());
+          await tester.tap(find.text('Reglas'));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+
+    testWidgets('botón atrás vuelve al menú principal', (
+      WidgetTester tester,
+    ) async {
+      _setSize(tester, const Size(440, 956));
+      await tester.pumpWidget(const TrucoApp());
+      await tester.tap(find.text('Reglas'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+
+      expect(find.text('TRUCO URUGUAYO'), findsOneWidget);
+      expect(find.text('Jugar'), findsOneWidget);
+      expect(find.text('Reglas'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   });

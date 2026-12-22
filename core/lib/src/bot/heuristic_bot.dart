@@ -40,13 +40,24 @@ class HeuristicBot {
     if (legal.length == 1) return legal.first;
 
     // --- Disputa de flor ---------------------------------------------------
+    // Reconocer la flor o achicarse le da 3 puntos al rival: si con eso gana la
+    // partida, conviene pelearla siempre.
+    final rivalNeeds = v.targetPoints - v.scoreOf(v.me.other);
     if (v.florStage == FlorStage.awaitingResponse) {
-      return v.myFlorPoints >= 35 && _can(v, const CallAction(BetCall.contraflor))
-          ? const CallAction(BetCall.contraflor)
+      if (v.myFlorPoints >= 43) {
+        return const CallAction(BetCall.contraflorAlResto);
+      }
+      return v.myFlorPoints >= 34 || rivalNeeds <= 3
+          ? const CallAction(BetCall.conFlorEnvido)
           : const CallAction(BetCall.flor);
     }
-    if (v.florStage == FlorStage.contraflorPending) {
-      return v.myFlorPoints >= 31
+    if (v.florStage == FlorStage.betPending) {
+      final toRest = v.pendingFlorBet == BetCall.contraflorAlResto;
+      if (!toRest && v.myFlorPoints >= 43) {
+        return const CallAction(BetCall.contraflorAlResto);
+      }
+      // Querer la Contraflor al Resto arriesga la partida: pide más flor.
+      return v.myFlorPoints >= (toRest ? 38 : 31) || rivalNeeds <= 3
           ? const RespondAction(BetResponse.quiero)
           : const RespondAction(BetResponse.conFlorMeAchico);
     }

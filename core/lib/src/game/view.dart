@@ -28,6 +28,7 @@ class HandView {
   final List<EnvidoStep> envidoSteps;
   final bool envidoPending;
   final FlorStage florStage;
+  final BetCall? pendingFlorBet;
   final Seat? toAct;
   final bool finished;
   final Seat? matchWinner;
@@ -56,6 +57,7 @@ class HandView {
     required this.envidoSteps,
     required this.envidoPending,
     required this.florStage,
+    required this.pendingFlorBet,
     required this.toAct,
     required this.finished,
     required this.matchWinner,
@@ -83,6 +85,7 @@ class HandView {
         envidoSteps: h.envidoChain.steps,
         envidoPending: h.envidoPending,
         florStage: h.florStage,
+        pendingFlorBet: h.pendingFlorBet,
         toAct: h.toAct,
         finished: h.isFinished,
         matchWinner: h.matchWinner,
@@ -118,6 +121,7 @@ class HandView {
         'envido': [for (final s in envidoSteps) s.toJson()],
         'envidoPending': envidoPending,
         'florStage': florStage.name,
+        'pendingFlorBet': pendingFlorBet?.wire,
         'toAct': toAct?.name,
         'finished': finished,
         'matchWinner': matchWinner?.name,

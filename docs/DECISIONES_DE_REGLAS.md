@@ -17,9 +17,9 @@ es un cambio local en `core/lib/src/game/hand.dart` o `rules/`.
 | 8 | Envido tras Truco | Con Truco **aceptado** ya no se canta envido; con Truco **pendiente** sí (envido está primero); revirar a Retruco cuenta como aceptarlo | [VERIFICAR] |
 | 9 | Flor sin flor rival | 3 puntos inmediatos | SRS |
 | 10 | Ambos con flor, rival sólo la reconoce | Cada uno cobra 3 (el SRS no lo define) | [VERIFICAR] |
-| 11 | Contraflor querida | Gana la flor más alta (empate: el mano) y cobra 6 | SRS |
-| 12 | Con Flor me achico | 4 puntos para quien cantó la Contraflor | SRS |
-| 13 | Contraflor al Resto | **No implementada** (el MVP no la incluye; el SRS sí) | pendiente |
+| 11 | Con Flor Envido querido | Gana la flor más alta (empate: el mano) y cobra 5; la otra no suma. Sólo lo abre quien responde a la Flor, y se puede subir a Contraflor al Resto | Pedido por Facu (21/12/2026); los 5 puntos son los de [Wikipedia](https://es.wikipedia.org/wiki/Truco_uruguayo) |
+| 12 | Con Flor me achico | 3 puntos para quien cantó la última apuesta de flor, aunque haya sido una subida | Texto de reglas de Facu |
+| 13 | Contraflor al Resto querida | Define la partida: la flor más alta (empate: el mano) cobra los puntos que le faltan para llegar a 30. Reemplaza a la Contraflor de 6 puntos | Texto de reglas de Facu (21/12/2026). Otros reglamentos dan los puntos que le faltan al puntero |
 | 14 | Derecho a subir el Truco | Sólo quien dijo "Quiero" puede subir al siguiente nivel | [VERIFICAR] |
 | 15 | Irse al mazo | Sólo en el turno propio sin cantos pendientes; el rival cobra el nivel de truco aceptado (1 si no hay) | [VERIFICAR] |
 | 16 | Abre tras parda | Quien tiró primero en la ronda empatada (SRS) | SRS |
@@ -32,7 +32,7 @@ es un cambio local en `core/lib/src/game/hand.dart` o `rules/`.
 ## Diferencias con `docs/ARQUITECTURA.md`
 
 - No existe la respuesta `REVIRAR`: subir una apuesta es otro `CALL_BET` con el canto superior.
-- Se agregó la respuesta `CON_FLOR_ME_ACHICO` y los cantos `CONTRAFLOR`, `REAL_ENVIDO`, `FALTA_ENVIDO`, `VALE_CUATRO`.
+- Se agregó la respuesta `CON_FLOR_ME_ACHICO` y los cantos `CON_FLOR_ENVIDO`, `CONTRAFLOR_AL_RESTO`, `REAL_ENVIDO`, `FALTA_ENVIDO`, `VALE_CUATRO`.
 - Se usan `playerId` = `a` | `b`; el servidor deberá mapear usuarios a asiento.
 - Mensajes nuevos de lobby y revelación de semilla: ver `Protocol` en `core/lib/src/protocol/messages.dart`.
 

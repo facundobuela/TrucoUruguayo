@@ -8,7 +8,7 @@
 | Tiempo de turno | configurable 15/30/60 s | **20 s** fijo | – |
 | Espera antes de ofrecer bot | 45 s | **30 s** | – |
 | Cantos de envido | Envido, **Envido-Envido**, Real, Falta | sin Envido-Envido | – |
-| Cantos de flor | Flor, Contraflor, Me achico, **Al Resto** | sin Al Resto | – |
+| Cantos de flor | Flor, Con Flor Envido, Contraflor al Resto, Me achico | igual | – |
 | Bloqueo de jugadores | silenciar, reportar y **bloquear** | sólo silenciar y reportar (Apple exige bloquear) | – |
 | Ubicación del SRS | `docs/REQUERIMIENTOS.txt` (README raíz, árbol) | – | el archivo está en la **raíz**, y el link del README apunta a la raíz |
 | Servidor | "Dart" (RNF-ADA-01) | – | `server/README.md` usa estructura `src/` de Node/TS; en Dart sería `bin/` + `lib/` |

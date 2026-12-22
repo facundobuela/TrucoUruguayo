@@ -93,10 +93,9 @@ class PlayMat extends StatelessWidget {
         final tableCardH = ((availH - cardGap - labelH) / 2).clamp(40.0, 165.0);
         final tableCardW = tableCardH / 1.48;
 
-        // Hacia dónde viajan las cartas al recogerse: el dorso superior del mazo
-        // (DeckWithSample mide 1.68 veces el ancho de una carta).
+        // Hacia dónde viajan las cartas al recogerse: el dorso superior del mazo.
         const deckInset = 10.0;
-        final deckWidgetW = deckCardW * 1.68;
+        final deckWidgetW = deckCardW * DeckWithSample.widthFactor;
         final deckPileCenter = Offset(
           botDeals
               ? matW - deckInset - deckWidgetW + deckCardW / 2
@@ -127,7 +126,8 @@ class PlayMat extends StatelessWidget {
             // muestra mantiene visible la carta en el lado desde donde reparte.
             if (view != null)
               Positioned(
-                top: deckTop,
+                // La muestra asoma por encima del mazo.
+                top: deckTop - deckCardH * DeckWithSample.sampleRise,
                 left: botDeals ? null : 10,
                 right: botDeals ? 10 : null,
                 child: DeckWithSample(

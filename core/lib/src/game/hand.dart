@@ -17,8 +17,9 @@ enum FlorStage {
   /// Un jugador cantó Flor y el rival, que también tiene, debe responder.
   awaitingResponse,
 
-  /// Se cantó Contraflor y el que cantó la Flor debe aceptarla o achicarse.
-  contraflorPending,
+  /// Se cantó Con Flor Envido o Contraflor al Resto y el rival debe quererlo,
+  /// subirlo (sólo el primero) o achicarse.
+  betPending,
 }
 
 /// Registro público de una ronda (baza) jugada en la mesa.
@@ -102,7 +103,8 @@ class TrucoHand {
   final Set<Seat> _florCalledBy = {};
   FlorStage _florStage = FlorStage.none;
   Seat? _florCaller;
-  Seat? _contraflorCaller;
+  BetCall? _florBet;
+  Seat? _florBetCaller;
   bool _florResolved = false;
 
   // Puntos de esta mano
@@ -212,6 +214,10 @@ class TrucoHand {
   bool get envidoClosed => _envidoClosed;
 
   FlorStage get florStage => _florStage;
+
+  /// Apuesta de flor que espera respuesta, o `null` si no hay ninguna.
+  BetCall? get pendingFlorBet =>
+      _florStage == FlorStage.betPending ? _florBet : null;
   Set<Seat> get florCalledBy => Set.unmodifiable(_florCalledBy);
 
   int get awardedA => _awardedA;
@@ -278,12 +284,18 @@ class TrucoHand {
     if (_finished || seat != _toAct) return const [];
 
     if (_florStage == FlorStage.awaitingResponse) {
-      return const [CallAction(BetCall.flor), CallAction(BetCall.contraflor)];
-    }
-    if (_florStage == FlorStage.contraflorPending) {
       return const [
-        RespondAction(BetResponse.quiero),
-        RespondAction(BetResponse.conFlorMeAchico),
+        CallAction(BetCall.flor),
+        CallAction(BetCall.conFlorEnvido),
+        CallAction(BetCall.contraflorAlResto),
+      ];
+    }
+    if (_florStage == FlorStage.betPending) {
+      return [
+        const RespondAction(BetResponse.quiero),
+        const RespondAction(BetResponse.conFlorMeAchico),
+        if (_florBet == BetCall.conFlorEnvido)
+          const CallAction(BetCall.contraflorAlResto),
       ];
     }
 
@@ -472,11 +484,12 @@ class TrucoHand {
       _toAct = opp;
       return;
     }
-    // Flor / Contraflor
-    if (bet == BetCall.contraflor) {
-      _florStage = FlorStage.contraflorPending;
-      _contraflorCaller = seat;
-      _toAct = _florCaller; // debe responder quien cantó la Flor
+    // Con Flor Envido / Contraflor al Resto
+    if (bet.isFlorBet) {
+      _florStage = FlorStage.betPending;
+      _florBet = bet;
+      _florBetCaller = seat;
+      _toAct = opp;
       return;
     }
     // bet == flor
@@ -508,18 +521,29 @@ class TrucoHand {
   }
 
   void _respond(Seat seat, BetResponse response, List<GameEvent> ev) {
-    if (_florStage == FlorStage.contraflorPending) {
-      final challenger = _contraflorCaller!;
+    if (_florStage == FlorStage.betPending) {
+      final bet = _florBet!;
       _florStage = FlorStage.none;
       _florResolved = true;
       if (response == BetResponse.conFlorMeAchico) {
-        _award(challenger, 4, PointsReason.conFlorMeAchico, ev);
+        _award(_florBetCaller!, 3, PointsReason.conFlorMeAchico, ev);
       } else {
         final sa = _flor[Seat.a]!.score;
         final sb = _flor[Seat.b]!.score;
         final winner = sa > sb ? Seat.a : sb > sa ? Seat.b : mano;
-        ev.add(FlorComparedEvent(winner: winner, scoreA: sa, scoreB: sb, pointsAwarded: 6));
-        _award(winner, 6, PointsReason.contraflorQuerida, ev);
+        // La Contraflor al Resto define la partida: al ganador se le dan los
+        // puntos que le faltan para terminarla.
+        final toRest = bet == BetCall.contraflorAlResto;
+        final pts = toRest ? config.targetPoints - scoreOf(winner) : 5;
+        ev.add(FlorComparedEvent(winner: winner, scoreA: sa, scoreB: sb, pointsAwarded: pts));
+        _award(
+          winner,
+          pts,
+          toRest
+              ? PointsReason.contraflorAlRestoQuerida
+              : PointsReason.conFlorEnvidoQuerido,
+          ev,
+        );
       }
       _afterBetResolved();
       return;
@@ -606,7 +630,8 @@ class TrucoHand {
         'florCalledBy': [for (final s in _florCalledBy) s.name],
         'florStage': _florStage.name,
         'florCaller': _florCaller?.name,
-        'contraflorCaller': _contraflorCaller?.name,
+        'florBet': _florBet?.wire,
+        'florBetCaller': _florBetCaller?.name,
         'florResolved': _florResolved,
         'awardedA': _awardedA,
         'awardedB': _awardedB,
@@ -654,7 +679,9 @@ class TrucoHand {
     ]);
     h._florStage = FlorStage.values.byName(j['florStage'] as String);
     h._florCaller = _seatOrNull(j['florCaller']);
-    h._contraflorCaller = _seatOrNull(j['contraflorCaller']);
+    h._florBet =
+        j['florBet'] == null ? null : BetCall.fromWire(j['florBet'] as String);
+    h._florBetCaller = _seatOrNull(j['florBetCaller']);
     h._florResolved = j['florResolved'] as bool;
     h._awardedA = j['awardedA'] as int;
     h._awardedB = j['awardedB'] as int;

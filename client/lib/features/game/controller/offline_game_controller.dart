@@ -322,6 +322,7 @@ class OfflineGameController extends GameController {
   /// Traduce los eventos de la jugada en globos de texto.
   void _announceEvents(List<GameEvent> events, Seat actor, GameAction action) {
     final hand = _match.hand;
+    final florBetAccepted = events.any((e) => e is FlorComparedEvent);
     for (final e in events) {
       if (e is CardPlayedEvent) {
         // Suena cuando la carta aterriza (el rival tarda más: se da vuelta).
@@ -335,7 +336,14 @@ class OfflineGameController extends GameController {
           ),
         );
       } else if (e is BetRespondedEvent) {
-        _say(e.seat, GameTexts.responsePhrase(e.response, _rng));
+        _say(
+          e.seat,
+          GameTexts.responsePhrase(
+            e.response,
+            _rng,
+            toFlorBet: florBetAccepted,
+          ),
+        );
       } else if (e is EnvidoResolvedEvent && hand != null) {
         // El mano canta su tanto; el pie lo iguala/supera o dice "son buenas".
         _say(hand.mano, 'Tengo ${e.manoPoints}');

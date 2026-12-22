@@ -7,7 +7,8 @@ PHRASES = {
     'real_envido': '¡Real envido!',
     'falta_envido': '¡Falta envido!',
     'flor': '¡Flor!',
-    'contraflor': '¡Contraflor!',
+    'con_flor_envido': '¡Con flor envido!',
+    'contraflor_al_resto': '¡Contra flor al resto!',  # separado se pronuncia mejor
     'truco': '¡Truco!',
     'retruco': '¡Quiero retruco!',
     'vale_cuatro': '¡Quiero vale cuatro!',
@@ -16,6 +17,7 @@ PHRASES = {
     'quiero_dale': '¡Quiero, dale!',
     'no_quiero': 'No quiero.',
     'no_no_quiero': 'No, no quiero.',
+    'con_flor_quiero': '¡Con flor quiero!',
     'con_flor_me_achico': 'Con flor me achico.',
     # mazo
     'me_voy_al_mazo': 'Me voy al mazo.',

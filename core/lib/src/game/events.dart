@@ -10,7 +10,8 @@ enum PointsReason {
   envidoNoQuerido('ENVIDO_NO_QUERIDO'),
   flor('FLOR'),
   florAmbas('FLOR_AMBAS'),
-  contraflorQuerida('CONTRAFLOR_QUERIDA'),
+  conFlorEnvidoQuerido('CON_FLOR_ENVIDO_QUERIDO'),
+  contraflorAlRestoQuerida('CONTRAFLOR_AL_RESTO_QUERIDA'),
   conFlorMeAchico('CON_FLOR_ME_ACHICO'),
   trucoNoQuerido('TRUCO_NO_QUERIDO'),
   manoGanada('MANO_GANADA'),
@@ -119,7 +120,7 @@ final class EnvidoResolvedEvent extends GameEvent {
       };
 }
 
-/// Contraflor querida: se muestran ambas flores.
+/// Con Flor Envido o Contraflor al Resto queridos: se muestran ambas flores.
 final class FlorComparedEvent extends GameEvent {
   final Seat winner;
   final int scoreA;

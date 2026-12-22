@@ -51,7 +51,7 @@ Para evitar desincronizaciones de reglas entre el juego offline y online:
 2. Implementa de forma determinista:
    - **Modelos**: `Card`, `Suit`, `Sample`, `Player`, `Team`, `Hand`, `Round`.
    - **Jerarquía y Sustitución**: Ordenamiento de matas y piezas considerando la muestra y el Rey (12) sustituto.
-   - **Evaluadores de Cantos**: Algoritmos exactos para Flor, Contraflor, Envido, Real Envido, Falta Envido y Truco.
+   - **Evaluadores de Cantos**: Algoritmos exactos para Flor, Con Flor Envido, Contraflor al Resto, Envido, Real Envido, Falta Envido y Truco.
    - **Árbitro de Mano**: Resolución de rondas y pardas (empates) según P1 a P6 del SRS.
 
 ---

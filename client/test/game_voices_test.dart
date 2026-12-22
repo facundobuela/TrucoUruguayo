@@ -24,6 +24,11 @@ void main() {
         ...GameTexts.noQuieroPhrases,
         ...GameTexts.foldPhrases,
         GameTexts.responsePhrase(BetResponse.conFlorMeAchico, Random(1)),
+        GameTexts.responsePhrase(
+          BetResponse.quiero,
+          Random(1),
+          toFlorBet: true,
+        ),
         'Son buenas',
       ]) {
         expect(GameVoices.keyFor(t), isNotNull, reason: t);
